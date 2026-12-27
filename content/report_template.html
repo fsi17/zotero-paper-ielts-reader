@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Active Literature Reading & Improvement Report</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 11mm 13mm 12mm 13mm;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 8.8pt;
+      line-height: 1.42;
+      color: #16202a;
+      background: #ffffff;
+    }
+
+    .screen-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 10px 18px;
+      background: #0f172a;
+      color: #fff;
+    }
+    .screen-toolbar button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @media print {
+      .screen-toolbar { display: none !important; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    .report-container {
+      max-width: 185mm;
+      margin: 0 auto;
+      padding: 8px 0 18px;
+    }
+
+    /* Header Banner */
+    .report-header {
+      border-top: 4px solid #1e3a8a;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding: 12px 0 12px;
+      margin-bottom: 14px;
+    }
+    .kicker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.8pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+    .report-title {
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 16pt;
+      line-height: 1.25;
+      margin: 0 0 6px;
+      color: #0f172a;
+    }
+    .biblio-line {
+      font-size: 8.8pt;
+      color: #334155;
+      margin: 0 0 3px;
+    }
+    .biblio-meta {
+      font-size: 8.2pt;
+      color: #64748b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* KPI Scorecard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #dbe3ee;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .kpi-label {
+      font-size: 7.4pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+    .kpi-val {
+      font-size: 13pt;
+      font-weight: 800;
+      color: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .kpi-sub {
+      font-size: 7.6pt;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    /* Section Headings */
+    h2.sec-head {
+      font-size: 10.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #1e3a8a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+      margin: 14px 0 8px;
+    }
+
+    .exec-box {
+      background: #f8fafc;
+      border-left: 3.5px solid #1d4ed8;
+      padding: 9px 12px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 10px;
+    }
+
+    .roadmap-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .roadmap-item {
+      border: 1px solid #ddd6fe;
+      background: #f5f3ff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      break-inside: avoid;
+    }
+    .roadmap-title {
+      font-weight: 800;
+      font-size: 9.2pt;
+      color: #4c1d95;
+      margin-bottom: 2px;
+    }
+
+    /* Passage Section */
+    .passage-block {
+      margin-top: 16px;
+      page-break-before: auto;
+    }
+    .passage-banner {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 7px 11px;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 7px;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+    .passage-banner-title { display: block; font-weight: 700; font-size: 9.5pt; margin-bottom: 2px; }
+    .passage-banner-meta { display: block; font-size: 7.6pt; color: #cbd5e1; font-family: ui-monospace, Consolas, monospace; }
+
+    /* Objective Calibration Table */
+    table.obj-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.4pt;
+      margin-bottom: 10px;
+      break-inside: avoid;
+    }
+    table.obj-table th, table.obj-table td {
+      border: 1px solid #dbe3ee;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.obj-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      font-size: 7.8pt;
+      text-transform: uppercase;
+    }
+    .pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 7.4pt;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-err { background: #fee2e2; color: #991b1b; }
+    .pill-na { background: #e2e8f0; color: #475569; }
+    .pill-feynman { background: #ccfbf1; color: #115e59; }
+    .pill-imp { background: #ede9fe; color: #5b21b6; }
+
+    /* Essay Card */
+    .essay-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .essay-head {
+      background: #f8fafc;
+      border-bottom: 1px solid #dbe3ee;
+      padding: 5px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      break-after: avoid;
+    }
+    .essay-head-left { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 8.5pt; }
+    .essay-anchor { font-family: ui-monospace, Consolas, monospace; font-size: 7.5pt; color: #475569; }
+    .essay-body { padding: 7px 9px; }
+    .essay-prompt { font-weight: 600; font-size: 8.6pt; color: #0f172a; margin: 0 0 5px; break-after: avoid; }
+    .quote-strip {
+      font-size: 7.8pt;
+      color: #475569;
+      font-style: italic;
+      border-left: 2px solid #94a3b8;
+      padding-left: 7px;
+      margin-bottom: 6px;
+      break-inside: avoid;
+    }
+    .reader-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 5px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      break-inside: avoid;
+    }
+    .box-kicker {
+      font-size: 7.1pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #1e40af;
+      margin-bottom: 2px;
+    }
+    .ai-box {
+      background: #fafafa;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      break-inside: avoid;
+    }
+    .ai-box ul { margin: 3px 0 5px; padding-left: 16px; }
+    .ai-box li { margin-bottom: 2px; }
+    .upgrade-box {
+      background: #f0fdfa;
+      border-left: 3px solid #0f766e;
+      padding: 5px 8px;
+      font-family: Georgia, serif;
+      font-size: 8.7pt;
+      margin-top: 5px;
+    }
+    .fup-strip {
+      background: #f8fafc;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 6px;
+      margin-top: 6px;
+      font-size: 8.3pt;
+    }
+    .fup-turn { margin-bottom: 4px; }
+
+    .report-footer {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 7.8pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-toolbar">
+    <span style="margin-right:auto;font-size:13px;">Zotero A4 Academic Reading Report Preview</span>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="report-container" id="root"></div>
+
+  <script>
+    const EXAM = __EXAM_DATA_JSON__;
+    const SESSION = __SESSION_STATE_JSON__;
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function checkObj(q) {
+      const ans = SESSION.objectiveAnswers?.[q.id];
+      if (!ans) return { answered: false, correct: false, display: 'Unanswered' };
+      if (q.type === 'matching') {
+        const items = q.matchingItems || [];
+        const ok = items.every((i) => ans[i.id] === i.answer);
+        const disp = items.map((i) => `${i.label}→${ans[i.id] || '?'}`).join('; ');
+        return { answered: true, correct: ok, display: disp };
+      }
+      return { answered: true, correct: ans === q.correctAnswer, display: ans };
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor((sec || 0) / 60);
+      const s = (sec || 0) % 60;
+      return `${m}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    function render() {
+      const m = EXAM.meta || {};
+      let objTotal = 0, objCorrect = 0, essayTotal = 0, essayAnswered = 0;
+      const accScores = [], mechScores = [], impScores = [];
+
+      EXAM.passages.forEach((p) => {
+        p.questions.forEach((q) => {
+          if (q.type === 'essay') {
+            essayTotal++;
+            if ((SESSION.essayDrafts?.[q.id] || '').trim()) essayAnswered++;
+            const g = SESSION.aiGrades?.[q.id];
+            if (g?.scores) {
+              if (Number.isFinite(g.scores.accuracy)) accScores.push(g.scores.accuracy);
+              if (Number.isFinite(g.scores.mechanisticDepth)) mechScores.push(g.scores.mechanisticDepth);
+              if (Number.isFinite(g.scores.constructiveInsight)) impScores.push(g.scores.constructiveInsight);
+            }
+          } else {
+            objTotal++;
+            if (checkObj(q).correct) objCorrect++;
+          }
+        });
+      });
+
+      const avg = (arr) => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : '—';
+      const syn = SESSION.overallSynthesis;
+      const exportDate = new Date().toISOString().slice(0, 10);
+
+      const roadmapHtml = syn?.consolidatedImprovementRoadmap?.length
+        ? syn.consolidatedImprovementRoadmap.map((r) => `
+            <div class="roadmap-item">
+              <div class="roadmap-title">▸ ${esc(r.title)}</div>
+              <div style="font-size:8.6pt;color:#334155;">${esc(r.rationale)}</div>
+              <div style="font-size:8.6pt;margin-top:2px;"><strong>Actionable Next Step:</strong> ${esc(r.actionableDesign)}</div>
+            </div>
+          `).join('')
+        : EXAM.passages.flatMap((p) => p.questions.filter((q) => q.type === 'essay' && q.essayKind === 'improvement')).map((q) => `
+            <div class="roadmap-item">
+              <div class="roadmap-title">▸ ${esc(q.id)} (${esc(q.pdfLocation)}): ${esc(q.skillTag)}</div>
+              <div style="font-size:8.6pt;color:#334155;">${esc((SESSION.essayDrafts?.[q.id] || '').trim() || (q.gradingRubric?.constructiveAngles || []).join(' · '))}</div>
+            </div>
+          `).join('');
+
+      const passagesHtml = EXAM.passages.map((p) => {
+        const objs = p.questions.filter((q) => q.type !== 'essay');
+        const essays = p.questions.filter((q) => q.type === 'essay');
+
+        const objTable = objs.length ? `
+          <table class="obj-table">
+            <thead>
+              <tr>
+                <th style="width:8%;">Q#</th>
+                <th style="width:18%;">Anchor</th>
+                <th style="width:13%;">Status</th>
+                <th>Key Evidence & Calibration Takeaway</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${objs.map((q) => {
+                const st = checkObj(q);
+                const pill = !st.answered
+                  ? `<span class="pill pill-na">Unanswered</span>`
+                  : st.correct
+                    ? `<span class="pill pill-ok">Correct</span>`
+                    : `<span class="pill pill-err">Missed (${esc(st.display)})</span>`;
+                return `
+                  <tr>
+                    <td><strong>${esc(q.id)}</strong><br/><span style="font-size:7.3pt;color:#64748b;">${esc(q.type.toUpperCase())}</span></td>
+                    <td style="font-family:ui-monospace,Consolas,monospace;font-size:7.6pt;">${esc(q.targetLabel)}<br/>${esc(q.pdfLocation)}</td>
+                    <td>${pill}</td>
+                    <td>
+                      <div style="font-weight:600;margin-bottom:2px;">${esc(q.prompt)}</div>
+                      <div style="color:#334155;">${esc(q.explanation || '')}</div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        ` : '';
+
+        const essayCards = essays.map((q) => {
+          const draft = (SESSION.essayDrafts?.[q.id] || '').trim();
+          const grade = SESSION.aiGrades?.[q.id];
+          const fups = SESSION.followUps?.[q.id] || [];
+          const rubric = q.gradingRubric || {};
+          const isImp = q.essayKind === 'improvement';
+
+          return `
+            <div class="essay-card">
+              <div class="essay-head">
+                <div class="essay-head-left">
+                  <span>${esc(q.id)}</span>
+                  <span class="pill ${isImp ? 'pill-imp' : 'pill-feynman'}">${isImp ? 'Constructive Improvement' : 'Feynman Mechanism'}</span>
+                  ${grade ? `<span class="pill ${grade.verdict?.toLowerCase().includes('strong') ? 'pill-ok' : 'pill-na'}">${esc(grade.verdict)}</span>` : ''}
+                </div>
+                <div class="essay-anchor">${esc(q.targetLabel)} · ${esc(q.pdfLocation)}</div>
+              </div>
+              <div class="essay-body">
+                <p class="essay-prompt">${esc(q.prompt)}</p>
+                ${q.anchorQuote ? `<div class="quote-strip">Evidence anchor: "${esc(q.anchorQuote)}"</div>` : ''}
+
+                <div class="reader-box">
+                  <div class="box-kicker">Reader's Articulated Viewpoint</div>
+                  <div style="white-space:pre-wrap;">${draft ? esc(draft) : '<em style="color:#64748b;">No response recorded yet.</em>'}</div>
+                </div>
+
+                ${grade ? `
+                  <div class="ai-box">
+                    <div class="box-kicker" style="color:#4c1d95;">AI Academic Analysis (Acc ${grade.scores?.accuracy}/10 · Mech ${grade.scores?.mechanisticDepth}/10 · Imp ${grade.scores?.constructiveInsight}/10)</div>
+                    ${grade.strengths?.length ? `<div><strong>Strengths:</strong><ul>${grade.strengths.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
+                    ${grade.precisionCheck?.length ? `<div><strong>Precision Check:</strong><ul>${grade.precisionCheck.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
+                    ${grade.improvementElevation ? `<div style="margin-top:3px;"><strong>Improvement Elevation:</strong> ${esc(grade.improvementElevation)}</div>` : ''}
+                    ${grade.academicEnglishUpgrade ? `<div class="upgrade-box"><strong>Academic English Upgrade:</strong> ${esc(grade.academicEnglishUpgrade)}</div>` : ''}
+                  </div>
+                ` : `
+                  <div class="ai-box">
+                    <div class="box-kicker" style="color:#475569;">Verified Paper Key Points (Ungraded Reference)</div>
+                    <ul>${(rubric.corePoints || []).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+                    ${rubric.referenceSynthesis ? `<div style="font-style:italic;color:#334155;">${esc(rubric.referenceSynthesis)}</div>` : ''}
+                  </div>
+                `}
+
+                ${fups.length ? `
+                  <div class="fup-strip">
+                    <div class="box-kicker" style="color:#334155;">Follow-up Discussion Highlights</div>
+                    ${fups.map((turn) => `<div class="fup-turn"><strong>${turn.role === 'user' ? 'Reader:' : 'AI Advisor:'}</strong> ${esc(turn.content)}</div>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="passage-block">
+            <div class="passage-banner">
+              <span class="passage-banner-title">Passage ${p.number}: ${esc(p.title)}</span>
+              <span class="passage-banner-meta">${esc(p.lensTag)} · ${esc(p.pdfPages)}</span>
+            </div>
+            ${objTable}
+            ${essayCards}
+          </section>
+        `;
+      }).join('');
+
+      document.getElementById('root').innerHTML = `
+        <header class="report-header">
+          <div class="kicker-row">
+            <span>Active Literature Reading &amp; Constructive Improvement Report</span>
+            <span>Zotero Companion Artifact · ${exportDate}</span>
+          </div>
+          <h1 class="report-title">${esc(m.title)}</h1>
+          <p class="biblio-line">${esc(m.authors)}</p>
+          <div class="biblio-meta">${esc(m.journal)} (${esc(m.year)}) · DOI: ${esc(m.doi || 'N/A')} · Archetype: ${esc((m.paperType || '').toUpperCase())}</div>
+        </header>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Objective Calibration</div>
+            <div class="kpi-val">${objCorrect} / ${objTotal}</div>
+            <div class="kpi-sub">Evidence &amp; Data Anchors</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Essays Completed</div>
+            <div class="kpi-val">${essayAnswered} / ${essayTotal}</div>
+            <div class="kpi-sub">${accScores.length} AI-Evaluated</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Mean AI Scores (/10)</div>
+            <div class="kpi-val">${avg(accScores)} · ${avg(mechScores)} · ${avg(impScores)}</div>
+            <div class="kpi-sub">Acc · Mech · Improvement</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Reading Time</div>
+            <div class="kpi-val">${fmtTime(SESSION.timerSeconds)}</div>
+            <div class="kpi-sub">${EXAM.passages.length} Universal Passages</div>
+          </div>
+        </section>
+
+        <h2 class="sec-head">1. Executive Paper Synthesis &amp; Mastery Overview</h2>
+        <div class="exec-box">
+          <div style="margin-bottom:5px;"><strong>Core Paper Takeaway:</strong> ${esc(syn?.executiveTakeaway || m.abstractOneLiner)}</div>
+          ${syn?.masterySummary
+            ? `<div><strong>Reader Mastery:</strong> ${esc(syn.masterySummary)}</div>`
+            : (m.keyTakeaways?.length ? `<ul style="margin:4px 0 0;padding-left:17px;">${m.keyTakeaways.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : '')
+          }
+          ${syn?.keyCorrections?.length ? `
+            <div style="margin-top:6px;"><strong>Key Nuances &amp; Corrections Clarified:</strong>
+              <ul style="margin:3px 0 0;padding-left:17px;">${syn.keyCorrections.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+        </div>
+
+        <h2 class="sec-head">2. Consolidated Constructive Improvement Roadmap</h2>
+        <div class="roadmap-grid">${roadmapHtml}</div>
+        ${syn?.recommendedNextSteps?.length ? `
+          <div style="font-size:8.6pt;margin-bottom:8px;">
+            <strong>Recommended Next Steps:</strong> ${syn.recommendedNextSteps.map((s) => esc(s)).join(' • ')}
+          </div>
+        ` : ''}
+
+        <h2 class="sec-head" style="break-after:avoid;">3. Passage-by-Passage Evidence Anchors, Viewpoints &amp; AI Analysis</h2>
+        ${passagesHtml}
+
+        <footer class="report-footer">
+          <span>Generated by Paper IELTS Reader · Universal Active Literature Agent</span>
+          <span>${esc(m.firstAuthor)} (${esc(m.year)}) · ${esc(m.shortTopic)}</span>
+        </footer>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper IELTS Reader — Zotero Native Exam</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-elev: #ffffff;
+      --border: #dce3ec;
+      --border-strong: #c2cedc;
+      --text: #16202a;
+      --text-secondary: #4a5a6a;
+      --text-muted: #6c7c8c;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --indigo: #5b21b6;
+      --indigo-soft: #f5f3ff;
+      --indigo-border: #ddd6fe;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --hl-yellow: #fef08a;
+      --hl-green: #bbf7d0;
+      --hl-pink: #fbcfe8;
+      --ev-underline: rgba(29, 78, 216, 0.35);
+      --ev-flash-bg: #fde047;
+      --header-bg: #0f172a;
+      --header-text: #f8fafc;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --passage-size: 15.5px;
+      --ui-size: 14px;
+    }
+
+    html[data-theme="sepia"] {
+      --bg: #f3ece0;
+      --surface: #fbf7ef;
+      --surface-alt: #f4ecde;
+      --surface-elev: #fffdf8;
+      --border: #dfd3bf;
+      --border-strong: #c8b89d;
+      --text: #2a2118;
+      --text-secondary: #584a3c;
+      --text-muted: #786755;
+      --accent: #1e40af;
+      --accent-soft: #eef2ff;
+      --header-bg: #2b2118;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b111a;
+      --surface: #121a26;
+      --surface-alt: #182232;
+      --surface-elev: #1a2536;
+      --border: #263449;
+      --border-strong: #374a66;
+      --text: #e6edf5;
+      --text-secondary: #a8b7c9;
+      --text-muted: #7f91a8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.35);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.12);
+      --teal-border: rgba(45, 212, 191, 0.32);
+      --indigo: #c084fc;
+      --indigo-soft: rgba(192, 132, 252, 0.13);
+      --indigo-border: rgba(192, 132, 252, 0.32);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.12);
+      --success-border: rgba(74, 222, 128, 0.3);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.3);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.13);
+      --danger-border: rgba(248, 113, 113, 0.32);
+      --hl-yellow: rgba(250, 204, 21, 0.32);
+      --hl-green: rgba(74, 222, 128, 0.28);
+      --hl-pink: rgba(244, 114, 182, 0.28);
+      --ev-flash-bg: rgba(250, 204, 21, 0.45);
+      --header-bg: #070b12;
+    }
+
+    html[data-font="sm"] { --passage-size: 14px; --ui-size: 13px; }
+    html[data-font="md"] { --passage-size: 15.5px; --ui-size: 14px; }
+    html[data-font="lg"] { --passage-size: 17.5px; --ui-size: 15px; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      font-size: var(--ui-size);
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+    .topbar {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0 14px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-block { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 240px; }
+    .ielts-logo {
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      padding: 4px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .paper-meta-mini { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .paper-title-top { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f8fafc; }
+    .paper-sub-top { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .passage-tabs { display: flex; align-items: center; gap: 4px; background: rgba(255, 255, 255, 0.06); padding: 4px; border-radius: 8px; flex-shrink: 0; }
+    .passage-tab {
+      border: none; background: transparent; color: #cbd5e1; padding: 5px 10px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+    .passage-tab:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+    .passage-tab.active { background: #2563eb; color: #fff; }
+    .tab-count { font-size: 10px; padding: 1px 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); font-variant-numeric: tabular-nums; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .timer-pill {
+      background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0;
+      padding: 5px 9px; border-radius: 6px; font-family: var(--font-mono); font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .top-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #f1f5f9;
+      padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .top-btn:hover { background: rgba(255, 255, 255, 0.17); }
+    .top-btn.primary { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .top-btn.primary:hover { background: #15803d; }
+    .top-btn.synth { background: #6d28d9; border-color: #8b5cf6; color: #fff; }
+    .top-btn.synth:hover { background: #5b21b6; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block; }
+    .status-dot.ready { background: #22c55e; }
+
+    .subbar {
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text-secondary); flex-shrink: 0;
+    }
+    .subbar-left, .subbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lens-badge { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); padding: 2px 8px; border-radius: 99px; font-weight: 600; font-size: 11px; }
+    .mini-ctrl { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); padding: 3px 7px; border-radius: 5px; font-size: 11px; cursor: pointer; }
+    .mini-ctrl:hover { border-color: var(--accent); color: var(--accent); }
+    .mini-ctrl.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .toggle-label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+
+    /* Empty / Generator Launcher */
+    .launcher-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center; padding: 28px; overflow-y: auto;
+    }
+    .launcher-card {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px;
+      max-width: 680px; width: 100%; padding: 26px 28px; box-shadow: var(--shadow-md);
+    }
+    .launcher-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+    .launcher-title { font-family: var(--font-serif); font-size: 22px; margin: 0 0 10px; line-height: 1.3; }
+    .launcher-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 18px; }
+    .launcher-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .gen-progress {
+      display: none; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);
+      border-radius: 9px; padding: 12px 14px; font-size: 13px; font-weight: 600; align-items: center; gap: 10px;
+    }
+    .gen-progress.active { display: flex; }
+
+    /* Dual Pane */
+    .split-workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    .pane { height: 100%; overflow-y: auto; padding: 18px 22px 46px; scroll-behavior: smooth; }
+    .pane-left { width: 52%; background: var(--surface); border-right: 1px solid var(--border); }
+    .splitter { width: 6px; background: var(--bg); cursor: col-resize; flex-shrink: 0; position: relative; }
+    .splitter:hover, .splitter.dragging { background: var(--accent); }
+    .splitter::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 2px; height: 36px; border-radius: 2px; background: var(--border-strong); }
+    .pane-right { flex: 1; min-width: 340px; background: var(--bg); }
+
+    .passage-header { border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    .passage-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .passage-title { font-family: var(--font-serif); font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+    .passage-intro-note { font-size: 13px; color: var(--text-secondary); background: var(--surface-alt); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 0; line-height: 1.5; }
+
+    .para-card { padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-elev); margin-bottom: 14px; transition: border-color 0.25s, box-shadow 0.25s; }
+    .para-card.para-flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .para-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px dashed var(--border); }
+    .para-meta-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .para-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 5px; background: var(--text); color: var(--surface); font-weight: 800; font-size: 12px; font-family: var(--font-mono); }
+    .para-heading { font-weight: 700; font-size: 13px; }
+    .pdf-loc-pill { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); background: var(--surface-alt); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; cursor: pointer; }
+    .pdf-loc-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .q-anchor-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .q-jump-pill { border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; cursor: pointer; }
+    .q-jump-pill:hover { background: var(--accent); color: #fff; }
+    .para-body { font-family: var(--font-serif); font-size: var(--passage-size); line-height: 1.7; }
+    .para-body p { margin: 0 0 9px; }
+    .para-body p:last-child { margin-bottom: 0; }
+
+    mark.ev { background: transparent; color: inherit; border-bottom: 2px dotted var(--ev-underline); padding: 0 1px; border-radius: 2px; transition: background 0.3s; }
+    body.hide-anchors mark.ev { border-bottom-color: transparent; }
+    mark.ev.ev-active { background: var(--ev-flash-bg) !important; color: #111827 !important; border-bottom: 2px solid #d97706 !important; padding: 1px 3px; }
+
+    .user-hl { border-radius: 3px; padding: 0 2px; cursor: pointer; }
+    .user-hl-yellow { background: var(--hl-yellow); }
+    .user-hl-green { background: var(--hl-green); }
+    .user-hl-pink { background: var(--hl-pink); }
+
+    .visual-card { border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-alt); margin: 16px 0; overflow: hidden; }
+    .visual-card.para-flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .visual-header { padding: 9px 13px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .visual-title { font-weight: 700; font-size: 12.5px; }
+    .visual-body { padding: 12px; overflow-x: auto; }
+    .visual-caption { padding: 8px 13px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.48; color: var(--text-secondary); background: var(--surface); }
+
+    .sci-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); }
+    .sci-table th, .sci-table td { padding: 6px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    .sci-table th { background: var(--surface-alt); font-weight: 700; font-size: 11px; color: var(--text-secondary); border-bottom: 2px solid var(--border-strong); }
+    .sci-table td.num, .sci-table th.num { text-align: right; font-family: var(--font-mono); font-size: 11.5px; }
+    .sci-table tr.highlight-row td { background: var(--accent-soft); font-weight: 600; }
+
+    .eq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; }
+    .eq-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+    .eq-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+    .eq-math { font-family: var(--font-serif); font-size: 14px; font-style: italic; margin-bottom: 4px; }
+    .eq-note { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+
+    /* Questions */
+    .questions-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .questions-heading { font-size: 15.5px; font-weight: 800; margin: 0; }
+    .filter-pills { display: flex; align-items: center; gap: 6px; }
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; margin-bottom: 16px; box-shadow: var(--shadow-sm); overflow: hidden; }
+    .q-card.q-flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .q-card.essay-feynman { border-top: 3px solid var(--teal); }
+    .q-card.essay-improvement { border-top: 3px solid var(--indigo); }
+    .q-card.objective-card { border-top: 3px solid var(--accent); }
+    .q-locator-bar { background: var(--surface-alt); border-bottom: 1px solid var(--border); padding: 8px 13px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
+    .q-loc-left { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .q-num-badge { background: var(--text); color: var(--surface); font-family: var(--font-mono); font-weight: 800; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; }
+    .q-type-badge { font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; border: 1px solid transparent; }
+    .q-type-badge.obj { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .q-type-badge.feynman { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .q-type-badge.improvement { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
+    .q-target-chip { font-size: 11px; font-weight: 600; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; font-family: var(--font-mono); cursor: pointer; }
+    .q-target-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .q-loc-right { display: flex; align-items: center; gap: 5px; }
+    .locate-btn { border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .locate-btn:hover { background: var(--accent); color: #fff; }
+    .flag-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); padding: 3px 7px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+    .flag-btn.flagged { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); font-weight: 700; }
+    .q-body { padding: 14px 15px 15px; }
+    .q-prompt { font-size: 14px; font-weight: 600; line-height: 1.54; margin: 0 0 13px; }
+
+    .option-list { display: flex; flex-direction: column; gap: 7px; }
+    .option-item { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); cursor: pointer; line-height: 1.46; }
+    .option-item:hover { border-color: var(--accent); }
+    .option-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .option-item.opt-correct { border-color: var(--success); background: var(--success-soft); }
+    .option-item.opt-wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .opt-key { min-width: 23px; height: 23px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11.5px; font-family: var(--font-mono); flex-shrink: 0; }
+    .option-item.selected .opt-key { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .tfng-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 8px; }
+    .tfng-btn { padding: 9px 7px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; }
+    .tfng-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tfng-btn.opt-correct { background: var(--success); color: #fff; border-color: var(--success); }
+    .tfng-btn.opt-wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .tfng-hint { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+
+    .match-pool { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 10px; font-size: 12px; }
+    .match-pool-title { font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
+    .match-pool-item { margin-bottom: 4px; line-height: 1.44; }
+    .match-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; background: var(--surface); }
+    .match-row.opt-correct { border-color: var(--success); background: var(--success-soft); }
+    .match-row.opt-wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .match-select { padding: 4px 7px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; min-width: 110px; }
+
+    .essay-textarea { width: 100%; min-height: 120px; padding: 11px 13px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface-alt); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.58; resize: vertical; outline: none; }
+    .essay-textarea:focus { border-color: var(--accent); background: var(--surface); }
+    .essay-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
+    .word-count { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+    .btn-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+
+    .btn { border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.btn-primary:hover { filter: brightness(1.08); color: #fff; }
+    .btn.btn-ai { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .btn.btn-ai:hover { filter: brightness(1.1); color: #fff; }
+    .btn.btn-sm { padding: 4px 9px; font-size: 11px; }
+
+    .feedback-box { margin-top: 11px; padding: 11px 13px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 12.5px; line-height: 1.56; }
+    .feedback-box.correct { border-color: var(--success-border); background: var(--success-soft); }
+    .feedback-box.wrong { border-color: var(--danger-border); background: var(--danger-soft); }
+    .feedback-box.hint { border-color: var(--warn-border); background: var(--warn-soft); }
+
+    .ai-eval-card { margin-top: 13px; border: 1px solid var(--indigo-border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+    .ai-eval-header { padding: 9px 13px; background: var(--indigo-soft); border-bottom: 1px solid var(--indigo-border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .verdict-pill { font-weight: 800; font-size: 11.5px; padding: 3px 9px; border-radius: 99px; }
+    .verdict-pill.strong { background: var(--success); color: #fff; }
+    .verdict-pill.partial { background: var(--warn); color: #fff; }
+    .verdict-pill.misconception { background: var(--danger); color: #fff; }
+    .score-chips { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+    .score-chip { background: var(--surface); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; }
+    .ai-eval-body { padding: 12px 14px; font-size: 12.5px; line-height: 1.58; }
+    .ai-section { margin-bottom: 11px; }
+    .ai-section:last-child { margin-bottom: 0; }
+    .ai-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 4px; }
+    .ai-section ul { margin: 0; padding-left: 18px; }
+    .ai-section li { margin-bottom: 3px; }
+    .upgrade-quote { background: var(--teal-soft); border-left: 3px solid var(--teal); padding: 8px 11px; border-radius: 0 7px 7px 0; font-family: var(--font-serif); font-size: 13px; }
+
+    .followup-box { margin-top: 11px; border-top: 1px dashed var(--border-strong); padding-top: 11px; }
+    .followup-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 7px; }
+    .followup-thread { display: flex; flex-direction: column; gap: 7px; margin-bottom: 9px; }
+    .chat-msg { padding: 8px 11px; border-radius: 8px; font-size: 12.5px; line-height: 1.54; white-space: pre-wrap; }
+    .chat-msg.user { background: var(--accent-soft); border: 1px solid var(--accent-border); align-self: flex-end; max-width: 92%; }
+    .chat-msg.assistant { background: var(--surface-alt); border: 1px solid var(--border); align-self: flex-start; max-width: 96%; }
+    .chat-role { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
+    .followup-input-row { display: flex; gap: 7px; }
+    .followup-input { flex: 1; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface-alt); color: var(--text); font-size: 12.5px; }
+
+    .bottom-nav { background: var(--surface); border-top: 1px solid var(--border-strong); padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; overflow-x: auto; }
+    .nav-groups { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+    .nav-group { display: flex; align-items: center; gap: 4px; padding-right: 10px; border-right: 1px solid var(--border); }
+    .nav-group:last-child { border-right: none; padding-right: 0; }
+    .nav-group-label { font-size: 11px; font-weight: 800; color: var(--text-muted); margin-right: 3px; cursor: pointer; }
+    .nav-group-label.active { color: var(--accent); }
+    .q-pill { position: relative; width: 27px; height: 27px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .q-pill.current { box-shadow: 0 0 0 2px var(--accent); border-color: var(--accent); }
+    .q-pill.st-correct { background: var(--success); color: #fff; border-color: var(--success); }
+    .q-pill.st-wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .q-pill.st-draft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .q-pill.st-graded { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .q-pill.flagged::after { content: ""; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; border: 1px solid var(--surface); }
+    .nav-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    .hl-popover { position: fixed; z-index: 200; background: #0f172a; color: #fff; padding: 5px 8px; border-radius: 8px; box-shadow: var(--shadow-md); display: none; align-items: center; gap: 6px; font-size: 12px; }
+    .hl-swatch { width: 17px; height: 17px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.7); cursor: pointer; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 13px; width: 100%; max-width: 640px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: var(--shadow-md); overflow: hidden; }
+    .modal-header { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-size: 15.5px; font-weight: 800; margin: 0; }
+    .modal-close { border: none; background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer; line-height: 1; }
+    .modal-body { padding: 15px 17px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+    .modal-footer { padding: 11px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 8px; background: var(--surface-alt); }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field label { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); }
+    .form-input, .form-select { padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface-alt); color: var(--text); font-size: 12.5px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .toast { position: fixed; bottom: 58px; right: 18px; z-index: 400; background: #0f172a; color: #f8fafc; padding: 10px 15px; border-radius: 9px; font-size: 12.5px; box-shadow: var(--shadow-md); max-width: 440px; display: none; line-height: 1.45; }
+    .toast.show { display: block; }
+    .toast.err { background: #991b1b; }
+    .toast.ok { background: #166534; }
+
+    .spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .spinner.dark { border-color: rgba(29, 78, 216, 0.25); border-top-color: #1d4ed8; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <span class="ielts-logo">ZOTERO · IELTS</span>
+        <div class="paper-meta-mini">
+          <div class="paper-title-top" id="paperTitleTop">Loading Zotero Item…</div>
+          <div class="paper-sub-top" id="paperSubTop"></div>
+        </div>
+      </div>
+
+      <nav class="passage-tabs" id="passageTabs"></nav>
+
+      <div class="topbar-actions">
+        <button class="timer-pill" id="timerBtn" title="Click to pause / resume reading timer">
+          <span id="timerIcon">⏱</span>
+          <span id="timerText">00:00</span>
+        </button>
+        <button class="top-btn" id="openApiModalBtn" title="Configure LLM API inside Zotero">
+          <span class="status-dot" id="apiDot"></span>
+          <span id="apiBtnLabel">API Settings</span>
+        </button>
+        <button class="top-btn synth" id="openSynthBtn" title="Generate Executive AI Synthesis across all passages" style="display:none;">
+          ✦ Synthesis
+        </button>
+        <button class="top-btn primary" id="exportPdfBtn" title="Generate A4 Academic English PDF and attach directly under this Zotero item" style="display:none;">
+          ⬇ Attach PDF to Zotero
+        </button>
+      </div>
+    </header>
+
+    <div class="subbar" id="subbar" style="display:none;">
+      <div class="subbar-left">
+        <span class="lens-badge" id="lensBadge">Passage Lens</span>
+        <span id="pdfPagesBadge" style="font-family:var(--font-mono);font-size:11px;"></span>
+        <span style="color:var(--text-muted);">|</span>
+        <label class="toggle-label">
+          <input type="checkbox" id="toggleAnchors" checked />
+          Show Inline Evidence Anchors
+        </label>
+        <button class="mini-ctrl" id="saveNoteBtn" title="Also save key takeaways and essays as a Zotero Child Note">📝 Save Zotero Note</button>
+        <button class="mini-ctrl" id="importJsonTopBtn" title="Import an externally crafted exam_data.json for this paper">📂 Import JSON</button>
+        <button class="mini-ctrl" id="regenExamBtn" title="Re-generate a fresh 4-passage exam from the attached PDF with AI">↻ Regenerate</button>
+      </div>
+      <div class="subbar-right">
+        <span>Text:</span>
+        <button class="mini-ctrl" data-font="sm">A-</button>
+        <button class="mini-ctrl active" data-font="md">A</button>
+        <button class="mini-ctrl" data-font="lg">A+</button>
+        <span style="margin-left:3px;">Theme:</span>
+        <button class="mini-ctrl active" data-theme="light">Light</button>
+        <button class="mini-ctrl" data-theme="sepia">Paper</button>
+        <button class="mini-ctrl" data-theme="dark">Dark</button>
+      </div>
+    </div>
+
+    <!-- Launcher View when no exam exists yet -->
+    <div class="launcher-wrap" id="launcherWrap" style="display:none;">
+      <div class="launcher-card">
+        <div class="launcher-kicker">Zotero Native Active Reading Agent · All Academic English</div>
+        <h1 class="launcher-title" id="launcherTitle">Paper Title</h1>
+        <p class="launcher-desc" id="launcherDesc">
+          Transform this Zotero paper into a structured <strong>4-Passage, 16-Question IELTS Computer-Delivered Reading Exam</strong>
+          (8 IELTS objective evidence-calibration checks + 8 Feynman mechanism &amp; constructive-improvement essays) with exact
+          paragraph/page anchors, live LLM API grading, multi-turn follow-up discussion, and one-click A4 PDF attachment back to this Zotero item.
+        </p>
+        <div class="launcher-actions">
+          <button class="btn btn-ai" id="genExamBtn">✦ Generate 4-Passage Exam from Zotero PDF (AI)</button>
+          <button class="btn" id="importJsonLauncherBtn">📂 Import Pre-built exam_data.json…</button>
+          <button class="btn" id="openApiLauncherBtn">⚙ Configure API Settings</button>
+        </div>
+        <div class="gen-progress" id="genProgress">
+          <span class="spinner dark"></span>
+          <span id="genProgressText">Preparing…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dual Pane Exam View -->
+    <main class="split-workspace" id="splitWorkspace" style="display:none;">
+      <section class="pane pane-left" id="leftPane"></section>
+      <div class="splitter" id="splitter" title="Drag to resize reading panes"></div>
+      <section class="pane pane-right" id="rightPane"></section>
+    </main>
+
+    <footer class="bottom-nav" id="bottomNav" style="display:none;">
+      <div class="nav-groups" id="bottomNavGroups"></div>
+      <div class="nav-right">
+        <span id="progressSummary" style="font-size:11.5px;color:var(--text-secondary);font-family:var(--font-mono);"></span>
+        <button class="btn btn-sm" id="prevPassageBtn">← Prev</button>
+        <button class="btn btn-sm btn-primary" id="nextPassageBtn">Next →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Text Highlighter -->
+  <div class="hl-popover" id="hlPopover">
+    <span style="font-size:11px;color:#cbd5e1;">Highlight:</span>
+    <span class="hl-swatch" style="background:#fde047;" data-hl="yellow"></span>
+    <span class="hl-swatch" style="background:#86efac;" data-hl="green"></span>
+    <span class="hl-swatch" style="background:#f9a8d4;" data-hl="pink"></span>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Zotero Paper IELTS Reader — LLM API Settings</h3>
+        <button class="modal-close" data-close="apiModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">
+          Calls run directly via Zotero's native privileged <code>Zotero.HTTP.request</code> (zero CORS issues, no external server required). Credentials stay in local Zotero preferences on this machine only.
+        </div>
+        <div class="form-field">
+          <label>Quick Provider Presets</label>
+          <div class="preset-row">
+            <button class="mini-ctrl" data-preset="dashscope">阿里云百炼 (Qwen3.7-Plus)</button>
+            <button class="mini-ctrl" data-preset="dashscope-flash">百炼 Qwen3.8-Flash</button>
+            <button class="mini-ctrl" data-preset="dashscope-max">百炼 Qwen4-Max</button>
+            <button class="mini-ctrl" data-preset="deepseek">DeepSeek</button>
+            <button class="mini-ctrl" data-preset="openai">OpenAI</button>
+            <button class="mini-ctrl" data-preset="gemini">Google Gemini</button>
+            <button class="mini-ctrl" data-preset="anthropic">Anthropic Claude</button>
+            <button class="mini-ctrl" data-preset="siliconflow">SiliconFlow</button>
+            <button class="mini-ctrl" data-preset="openrouter">OpenRouter</button>
+            <button class="mini-ctrl" data-preset="ollama">Ollama Local</button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="cfgProvider">API Protocol</label>
+          <select class="form-select" id="cfgProvider">
+            <option value="openai-compatible">OpenAI-Compatible (/v1/chat/completions)</option>
+            <option value="gemini">Google Gemini REST API</option>
+            <option value="anthropic">Anthropic Messages API</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="cfgBaseUrl">Base URL</label>
+          <input class="form-input" id="cfgBaseUrl" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" />
+        </div>
+        <div class="form-field">
+          <label for="cfgModel">Model Name</label>
+          <input class="form-input" id="cfgModel" placeholder="qwen3.7-plus / qwen3.8-flash / qwen4-max / gpt-4o-mini" />
+        </div>
+        <div class="form-field">
+          <label for="cfgApiKey">API Key <span id="savedKeyHint" style="font-weight:400;color:var(--text-muted);"></span></label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="form-input" id="cfgApiKey" type="password" style="flex:1;" placeholder="Paste API key" />
+            <button type="button" class="mini-ctrl" id="toggleKeyVisBtn" style="padding:7px 10px;white-space:nowrap;">👁 Show</button>
+          </div>
+        </div>
+        <label class="toggle-label" style="font-size:12px;color:var(--text-secondary);">
+          <input type="checkbox" id="cfgDisableThinking" checked />
+          Fast Mode: Disable internal thinking (<code>enable_thinking: false</code>) on DashScope/Qwen — 5× faster generation &amp; grading
+        </label>
+        <div id="apiTestStatus" style="font-size:12px;display:none;padding:8px 10px;border-radius:7px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="testApiBtn">Test Connection</button>
+        <button class="btn btn-primary" id="saveApiBtn">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Paper Synthesis Modal -->
+  <div class="modal-backdrop" id="synthModal">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Full-Paper Executive Synthesis &amp; Zotero Report</h3>
+        <button class="modal-close" data-close="synthModal">×</button>
+      </div>
+      <div class="modal-body" id="synthModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ai" id="runSynthBtn">✦ Generate / Refresh AI Synthesis</button>
+        <button class="btn btn-primary" id="exportFromSynthBtn">⬇ Attach A4 PDF to Zotero Item</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PARAMS = new URLSearchParams(location.search);
+    const ITEM_ID = parseInt(PARAMS.get("itemID") || "0", 10);
+    const AUTO_GEN = PARAMS.get("autoGen") === "1";
+
+    function getHost() {
+      if (window.Zotero && window.Zotero.PaperIELTSReader) return window.Zotero.PaperIELTSReader;
+      if (window.parent && window.parent.Zotero && window.parent.Zotero.PaperIELTSReader) {
+        return window.parent.Zotero.PaperIELTSReader;
+      }
+      if (window.top && window.top.Zotero && window.top.Zotero.PaperIELTSReader) {
+        return window.top.Zotero.PaperIELTSReader;
+      }
+      try {
+        const wm = Components.classes["@mozilla.org/appshell/window-mediator;1"].getService(Components.interfaces.nsIWindowMediator);
+        const navWin = wm.getMostRecentWindow("navigator:browser");
+        if (navWin && navWin.Zotero && navWin.Zotero.PaperIELTSReader) return navWin.Zotero.PaperIELTSReader;
+        const en = wm.getEnumerator(null);
+        while (en.hasMoreElements()) {
+          const w = en.getNext();
+          if (w && w.Zotero && w.Zotero.PaperIELTSReader) return w.Zotero.PaperIELTSReader;
+        }
+      } catch { /* ignore */ }
+      throw new Error("Could not connect to Zotero.PaperIELTSReader host bridge.");
+    }
+
+    const STATE = {
+      bundle: null,
+      exam: null,
+      session: null,
+      apiSummary: null,
+      activePassage: 0,
+      activeQuestionId: null,
+      filterMode: "all",
+      timerRunning: true,
+      saveTimer: null,
+      openHints: {},
+      openRubrics: {},
+      openObjChat: {}
+    };
+
+    const PRESETS = {
+      dashscope: { provider: "openai-compatible", baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen3.7-plus" },
+      "dashscope-flash": { provider: "openai-compatible", baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen3.8-flash" },
+      "dashscope-max": { provider: "openai-compatible", baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen4-max" },
+      deepseek: { provider: "openai-compatible", baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+      openai: { provider: "openai-compatible", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+      gemini: { provider: "gemini", baseUrl: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-2.5-flash" },
+      anthropic: { provider: "anthropic", baseUrl: "https://api.anthropic.com/v1", model: "claude-sonnet-4-20250514" },
+      siliconflow: { provider: "openai-compatible", baseUrl: "https://api.siliconflow.cn/v1", model: "deepseek-ai/DeepSeek-V3" },
+      openrouter: { provider: "openai-compatible", baseUrl: "https://openrouter.ai/api/v1", model: "deepseek/deepseek-chat-v3-0324" },
+      ollama: { provider: "openai-compatible", baseUrl: "http://127.0.0.1:11434/v1", model: "qwen2.5:14b" }
+    };
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, kind = "") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast show ${kind}`;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = "toast"; }, 5200);
+    }
+
+    function scheduleSessionSave() {
+      if (!STATE.session || !STATE.exam) return;
+      clearTimeout(STATE.saveTimer);
+      STATE.saveTimer = setTimeout(async () => {
+        try {
+          await getHost().saveSessionById(ITEM_ID, STATE.session);
+        } catch (e) {
+          console.warn("Session auto-save failed:", e);
+        }
+      }, 450);
+    }
+
+    function parseFirstPageNum(locStr) {
+      const m = String(locStr || "").match(/pp?\.?\s*(\d+)/i);
+      return m ? parseInt(m[1], 10) : null;
+    }
+
+    function isObjectiveCorrect(q) {
+      const ans = STATE.session.objectiveAnswers[q.id];
+      if (!ans) return false;
+      if (q.type === "matching") return (q.matchingItems || []).every((i) => ans[i.id] === i.answer);
+      return ans === q.correctAnswer;
+    }
+
+    function isObjectiveAnswered(q) {
+      const ans = STATE.session.objectiveAnswers[q.id];
+      if (!ans) return false;
+      if (q.type === "matching") return (q.matchingItems || []).every((i) => Boolean(ans[i.id]));
+      return Boolean(ans);
+    }
+
+    function countWords(text) {
+      const t = String(text || "").trim();
+      return t ? t.split(/\s+/).length : 0;
+    }
+
+    function formatTime(sec) {
+      return `${String(Math.floor((sec || 0) / 60)).padStart(2, "0")}:${String((sec || 0) % 60).padStart(2, "0")}`;
+    }
+
+    function renderApiBadge() {
+      const dot = document.getElementById("apiDot");
+      const label = document.getElementById("apiBtnLabel");
+      const ok = STATE.apiSummary?.hasApiKey || /^https?:\/\/(127\.0\.0\.1|localhost)/i.test(STATE.apiSummary?.baseUrl || "");
+      dot.className = `status-dot ${ok ? "ready" : ""}`;
+      label.textContent = ok ? `API · ${STATE.apiSummary.model}` : "Configure API";
+    }
+
+    function showLauncherMode() {
+      document.getElementById("launcherWrap").style.display = "flex";
+      document.getElementById("splitWorkspace").style.display = "none";
+      document.getElementById("subbar").style.display = "none";
+      document.getElementById("bottomNav").style.display = "none";
+      document.getElementById("passageTabs").innerHTML = "";
+      document.getElementById("openSynthBtn").style.display = "none";
+      document.getElementById("exportPdfBtn").style.display = "none";
+
+      document.getElementById("paperTitleTop").textContent = STATE.bundle.itemTitle;
+      document.getElementById("paperSubTop").textContent = STATE.bundle.hasPdf
+        ? `PDF Attached: ${STATE.bundle.pdfTitle}`
+        : "No PDF attached — import exam_data.json or attach a PDF first";
+      document.getElementById("launcherTitle").textContent = STATE.bundle.itemTitle;
+      document.getElementById("genExamBtn").disabled = !STATE.bundle.hasPdf;
+      renderApiBadge();
+    }
+
+    function showExamMode() {
+      document.getElementById("launcherWrap").style.display = "none";
+      document.getElementById("splitWorkspace").style.display = "flex";
+      document.getElementById("subbar").style.display = "flex";
+      document.getElementById("bottomNav").style.display = "flex";
+      document.getElementById("openSynthBtn").style.display = "inline-flex";
+      document.getElementById("exportPdfBtn").style.display = "inline-flex";
+
+      const m = STATE.exam.meta || {};
+      document.getElementById("paperTitleTop").textContent = m.title || STATE.bundle.itemTitle;
+      document.getElementById("paperSubTop").textContent = `${m.firstAuthor || ""} et al. · ${m.journal || ""} (${m.year || ""}) · ${(m.paperType || "").toUpperCase()}`;
+      document.getElementById("timerText").textContent = formatTime(STATE.session.timerSeconds || 0);
+      renderAll();
+    }
+
+    function renderPassageTabs() {
+      const c = document.getElementById("passageTabs");
+      c.innerHTML = STATE.exam.passages.map((p, idx) => {
+        const done = p.questions.filter((q) =>
+          q.type === "essay" ? Boolean((STATE.session.essayDrafts[q.id] || "").trim()) : Boolean(STATE.session.objectiveChecked[q.id])
+        ).length;
+        return `<button class="passage-tab ${idx === STATE.activePassage ? "active" : ""}" data-pidx="${idx}"><span>Passage ${p.number}</span><span class="tab-count">${done}/${p.questions.length}</span></button>`;
+      }).join("");
+      c.querySelectorAll(".passage-tab").forEach((b) => b.addEventListener("click", () => switchPassage(Number(b.dataset.pidx))));
+    }
+
+    function renderBottomNav() {
+      const groups = document.getElementById("bottomNavGroups");
+      let objTotal = 0, objCorrect = 0, essayTotal = 0, essayGraded = 0;
+      groups.innerHTML = STATE.exam.passages.map((p, idx) => {
+        const pills = p.questions.map((q) => {
+          let cls = "q-pill";
+          if (q.id === STATE.activeQuestionId) cls += " current";
+          if ((STATE.session.flagged || []).includes(q.id)) cls += " flagged";
+          if (q.type === "essay") {
+            essayTotal++;
+            if (STATE.session.aiGrades[q.id]) { cls += " st-graded"; essayGraded++; }
+            else if ((STATE.session.essayDrafts[q.id] || "").trim()) cls += " st-draft";
+          } else {
+            objTotal++;
+            if (STATE.session.objectiveChecked[q.id]) {
+              const ok = isObjectiveCorrect(q);
+              cls += ok ? " st-correct" : " st-wrong";
+              if (ok) objCorrect++;
+            } else if (isObjectiveAnswered(q)) cls += " st-draft";
+          }
+          return `<button class="${cls}" data-pidx="${idx}" data-qid="${q.id}" title="${esc(q.id + " · " + q.targetLabel)}">${q.number}</button>`;
+        }).join("");
+        return `<div class="nav-group"><span class="nav-group-label ${idx === STATE.activePassage ? "active" : ""}" data-pidx="${idx}">P${p.number}</span>${pills}</div>`;
+      }).join("");
+
+      document.getElementById("progressSummary").textContent = `Obj ${objCorrect}/${objTotal} · AI-Graded Essays ${essayGraded}/${essayTotal}`;
+      groups.querySelectorAll(".q-pill").forEach((b) => b.addEventListener("click", () => jumpToQuestion(Number(b.dataset.pidx), b.dataset.qid, true)));
+      groups.querySelectorAll(".nav-group-label").forEach((l) => l.addEventListener("click", () => switchPassage(Number(l.dataset.pidx))));
+      document.getElementById("prevPassageBtn").disabled = STATE.activePassage === 0;
+      document.getElementById("nextPassageBtn").disabled = STATE.activePassage === STATE.exam.passages.length - 1;
+    }
+
+    function renderLeftPane() {
+      const p = STATE.exam.passages[STATE.activePassage];
+      document.getElementById("lensBadge").textContent = `P${p.number} · ${p.lensTag || ""}`;
+      document.getElementById("pdfPagesBadge").textContent = p.pdfPages || "";
+
+      const leftPane = document.getElementById("leftPane");
+      const visualsByAfterPara = {};
+      const trailingVisuals = [];
+      (p.visuals || []).forEach((v) => {
+        if (v.afterParagraph) {
+          visualsByAfterPara[v.afterParagraph] = visualsByAfterPara[v.afterParagraph] || [];
+          visualsByAfterPara[v.afterParagraph].push(v);
+        } else trailingVisuals.push(v);
+      });
+
+      const renderVisualCard = (v) => {
+        const pg = parseFirstPageNum(v.pdfLocation);
+        return `
+          <div class="visual-card" id="visual-${esc(v.id)}">
+            <div class="visual-header">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <span class="visual-title">${esc(v.title)}</span>
+                <span class="pdf-loc-pill" data-pdf-page="${pg || ""}" title="${pg ? "Click to open PDF Page " + pg + " in Zotero Reader" : ""}">${esc(v.pdfLocation || "")}${pg && STATE.bundle.hasPdf ? " ↗" : ""}</span>
+              </div>
+              <div class="q-anchor-group">${(v.linkedQuestions || []).map((qid) => `<button class="q-jump-pill" data-jump-q="${esc(qid)}">${esc(qid)} →</button>`).join("")}</div>
+            </div>
+            <div class="visual-body">${v.html}</div>
+            ${v.caption ? `<div class="visual-caption">${v.caption}</div>` : ""}
+          </div>
+        `;
+      };
+
+      const parasHtml = (p.paragraphs || []).map((para) => {
+        const pg = parseFirstPageNum(para.pdfLocation);
+        const linked = (para.linkedQuestions || []).map((qid) => `<button class="q-jump-pill" data-jump-q="${esc(qid)}">${esc(qid)} →</button>`).join("");
+        const afterVis = (visualsByAfterPara[para.label] || []).map(renderVisualCard).join("");
+        return `
+          <article class="para-card" id="para-${esc(para.label)}">
+            <div class="para-meta">
+              <div class="para-meta-left">
+                <span class="para-badge">[${esc(para.label)}]</span>
+                ${para.heading ? `<span class="para-heading">${esc(para.heading)}</span>` : ""}
+                <span class="pdf-loc-pill" data-pdf-page="${pg || ""}" title="${pg ? "Click to jump to PDF Page " + pg + " in Zotero Reader" : ""}">${esc(para.pdfLocation || "")}${pg && STATE.bundle.hasPdf ? " ↗" : ""}</span>
+              </div>
+              <div class="q-anchor-group">${linked}</div>
+            </div>
+            <div class="para-body" data-para-body="${esc(para.label)}">${para.html}</div>
+          </article>
+          ${afterVis}
+        `;
+      }).join("");
+
+      leftPane.innerHTML = `
+        <div class="passage-header">
+          <div class="passage-kicker">
+            <span>PASSAGE ${p.number} OF ${STATE.exam.passages.length} · ${esc(p.lensTag || "")}</span>
+            <span>${esc(p.pdfPages || "")}</span>
+          </div>
+          <h1 class="passage-title">${esc(p.title)}</h1>
+          <p class="passage-intro-note">${esc(p.introNote || "")}</p>
+        </div>
+        ${parasHtml}
+        ${trailingVisuals.map(renderVisualCard).join("")}
+      `;
+
+      applySavedHighlights(p.id);
+      leftPane.querySelectorAll(".q-jump-pill").forEach((b) => b.addEventListener("click", () => jumpToQuestion(STATE.activePassage, b.dataset.jumpQ, false)));
+      leftPane.querySelectorAll("[data-pdf-page]").forEach((el) => {
+        const pg = parseInt(el.dataset.pdfPage, 10);
+        if (pg && STATE.bundle.hasPdf) {
+          el.addEventListener("click", async () => {
+            try { await getHost().jumpToPdfPage(ITEM_ID, pg); }
+            catch (err) { showToast(err.message, "err"); }
+          });
+        }
+      });
+    }
+
+    function applySavedHighlights(passageId) {
+      const list = STATE.session.highlights?.[passageId] || [];
+      list.forEach((hl) => {
+        const body = document.querySelector(`[data-para-body="${hl.paragraphLabel}"]`);
+        if (!body || !hl.text) return;
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const idx = node.nodeValue.indexOf(hl.text);
+          if (idx !== -1 && !node.parentElement?.classList.contains("user-hl")) {
+            const range = document.createRange();
+            range.setStart(node, idx);
+            range.setEnd(node, idx + hl.text.length);
+            const span = document.createElement("span");
+            span.className = `user-hl user-hl-${hl.color}`;
+            span.title = "Click to remove highlight";
+            span.addEventListener("click", () => {
+              STATE.session.highlights[passageId] = (STATE.session.highlights[passageId] || []).filter((h) => h.id !== hl.id);
+              scheduleSessionSave();
+              renderLeftPane();
+            });
+            try { range.surroundContents(span); } catch { /* ignore */ }
+            break;
+          }
+        }
+      });
+    }
+
+    function renderRightPane() {
+      const p = STATE.exam.passages[STATE.activePassage];
+      const rightPane = document.getElementById("rightPane");
+      const qFirst = p.questions[0]?.number ?? 1;
+      const qLast = p.questions[p.questions.length - 1]?.number ?? p.questions.length;
+      const filtered = p.questions.filter((q) =>
+        STATE.filterMode === "obj" ? q.type !== "essay" : STATE.filterMode === "essay" ? q.type === "essay" : true
+      );
+
+      rightPane.innerHTML = `
+        <div class="questions-toolbar">
+          <h2 class="questions-heading">Questions ${qFirst}–${qLast}</h2>
+          <div class="filter-pills">
+            <button class="mini-ctrl ${STATE.filterMode === "all" ? "active" : ""}" data-filter="all">All (${p.questions.length})</button>
+            <button class="mini-ctrl ${STATE.filterMode === "obj" ? "active" : ""}" data-filter="obj">Objectives</button>
+            <button class="mini-ctrl ${STATE.filterMode === "essay" ? "active" : ""}" data-filter="essay">Essays</button>
+            <button class="btn btn-sm" id="checkAllObjBtn">Check Objectives</button>
+          </div>
+        </div>
+        ${filtered.map(renderQuestionCard).join("")}
+      `;
+
+      rightPane.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => { STATE.filterMode = b.dataset.filter; renderRightPane(); }));
+      document.getElementById("checkAllObjBtn")?.addEventListener("click", () => {
+        p.questions.forEach((q) => { if (q.type !== "essay" && isObjectiveAnswered(q)) STATE.session.objectiveChecked[q.id] = true; });
+        scheduleSessionSave(); renderRightPane(); renderPassageTabs(); renderBottomNav();
+      });
+      bindQuestionEvents(p);
+    }
+
+    function renderQuestionCard(q) {
+      const flagged = (STATE.session.flagged || []).includes(q.id);
+      const isEssay = q.type === "essay";
+      const cardClass = isEssay ? (q.essayKind === "improvement" ? "essay-improvement" : "essay-feynman") : "objective-card";
+      const typeBadgeClass = isEssay ? (q.essayKind === "improvement" ? "improvement" : "feynman") : "obj";
+      const typeLabel = isEssay
+        ? (q.essayKind === "improvement" ? "Essay · Constructive Improvement" : "Essay · Feynman Mechanism")
+        : (q.type === "tfng" ? "True / False / Not Given" : q.type === "matching" ? "Feature Matching" : "Multiple Choice");
+      const pg = parseFirstPageNum(q.pdfLocation);
+
+      let bodyHtml = "";
+      if (q.type === "mcq") bodyHtml = renderMcqBody(q);
+      else if (q.type === "tfng") bodyHtml = renderTfngBody(q);
+      else if (q.type === "matching") bodyHtml = renderMatchingBody(q);
+      else bodyHtml = renderEssayBody(q);
+
+      return `
+        <div class="q-card ${cardClass}" id="qcard-${esc(q.id)}">
+          <div class="q-locator-bar">
+            <div class="q-loc-left">
+              <span class="q-num-badge">${esc(q.id)}</span>
+              <span class="q-type-badge ${typeBadgeClass}">${typeLabel}</span>
+              <span class="q-target-chip" data-jump-pdf="${pg || ""}" title="${pg && STATE.bundle.hasPdf ? "Click to open Zotero PDF Page " + pg : ""}">📍 ${esc(q.targetLabel)} · ${esc(q.pdfLocation)}</span>
+            </div>
+            <div class="q-loc-right">
+              <button class="locate-btn" data-locate-q="${esc(q.id)}" data-para="${esc(q.anchorParagraph || "")}" data-vis="${esc(q.anchorVisual || "")}">Locate in Passage ↗</button>
+              <button class="flag-btn ${flagged ? "flagged" : ""}" data-flag-q="${esc(q.id)}">${flagged ? "⚑ Flagged" : "⚐ Flag"}</button>
+            </div>
+          </div>
+          <div class="q-body">
+            <p class="q-prompt">${esc(q.prompt)}</p>
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMcqBody(q) {
+      const sel = STATE.session.objectiveAnswers[q.id];
+      const checked = Boolean(STATE.session.objectiveChecked[q.id]);
+      const opts = (q.options || []).map((o) => {
+        let cls = "option-item";
+        if (sel === o.key) cls += " selected";
+        if (checked) {
+          if (o.key === q.correctAnswer) cls += " opt-correct";
+          else if (sel === o.key) cls += " opt-wrong";
+        }
+        return `<div class="${cls}" data-mcq-q="${esc(q.id)}" data-opt="${esc(o.key)}"><span class="opt-key">${esc(o.key)}</span><span>${esc(o.text)}</span></div>`;
+      }).join("");
+      return `<div class="option-list">${opts}</div>${renderObjectiveActionsAndFeedback(q, checked)}`;
+    }
+
+    function renderTfngBody(q) {
+      const sel = STATE.session.objectiveAnswers[q.id];
+      const checked = Boolean(STATE.session.objectiveChecked[q.id]);
+      const btns = ["TRUE", "FALSE", "NOT GIVEN"].map((c) => {
+        let cls = "tfng-btn";
+        if (sel === c) cls += " selected";
+        if (checked) {
+          if (c === q.correctAnswer) cls += " opt-correct";
+          else if (sel === c) cls += " opt-wrong";
+        }
+        return `<button class="${cls}" data-tfng-q="${esc(q.id)}" data-val="${c}">${c}</button>`;
+      }).join("");
+      return `<div class="tfng-hint">TRUE = agrees with passage · FALSE = contradicts passage · NOT GIVEN = not stated/tested</div><div class="tfng-row">${btns}</div>${renderObjectiveActionsAndFeedback(q, checked)}`;
+    }
+
+    function renderMatchingBody(q) {
+      const ansMap = STATE.session.objectiveAnswers[q.id] || {};
+      const checked = Boolean(STATE.session.objectiveChecked[q.id]);
+      const poolHtml = `<div class="match-pool"><div class="match-pool-title">Feature / Mechanism Pool</div>${(q.matchingPool || []).map((p) => `<div class="match-pool-item"><strong>${esc(p.key)}.</strong> ${esc(p.text)}</div>`).join("")}</div>`;
+      const rowsHtml = (q.matchingItems || []).map((item) => {
+        const chosen = ansMap[item.id] || "";
+        const cls = "match-row" + (checked ? (chosen === item.answer ? " opt-correct" : " opt-wrong") : "");
+        const opts = ['<option value="">— Select —</option>'].concat((q.matchingPool || []).map((p) => `<option value="${esc(p.key)}" ${chosen === p.key ? "selected" : ""}>${esc(p.key)}</option>`)).join("");
+        return `<div class="${cls}"><span><strong>${esc(item.label)}</strong></span><div style="display:flex;align-items:center;gap:7px;"><select class="match-select" data-match-q="${esc(q.id)}" data-match-item="${esc(item.id)}">${opts}</select>${checked && chosen !== item.answer ? `<span style="font-size:11px;font-weight:700;color:var(--success);">Ans: ${esc(item.answer)}</span>` : ""}</div></div>`;
+      }).join("");
+      return `${poolHtml}${rowsHtml}${renderObjectiveActionsAndFeedback(q, checked)}`;
+    }
+
+    function renderObjectiveActionsAndFeedback(q, checked) {
+      const ok = isObjectiveCorrect(q);
+      const history = STATE.session.followUps[q.id] || [];
+      const showChat = Boolean(STATE.openObjChat[q.id] || history.length > 0);
+      return `
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" data-check-obj="${esc(q.id)}">${checked ? "Re-check Answer" : "Check Answer"}</button>
+          <button class="btn btn-sm" data-toggle-obj-chat="${esc(q.id)}">💬 Ask AI Why (${history.length / 2 | 0})</button>
+        </div>
+        ${checked ? `
+          <div class="feedback-box ${ok ? "correct" : "wrong"}">
+            <strong>${ok ? "✓ Correct" : `✗ Incorrect — Correct Answer: ${q.type === "matching" ? (q.matchingItems || []).map((i) => `${i.label}→${i.answer}`).join(", ") : q.correctAnswer}`}</strong>
+            <div style="margin-top:5px;">${esc(q.explanation || "")}</div>
+            ${q.anchorQuote ? `<div style="margin-top:5px;font-size:11.5px;color:var(--text-secondary);"><em>Source (${esc(q.pdfLocation)}): "${esc(q.anchorQuote)}"</em></div>` : ""}
+          </div>
+        ` : ""}
+        ${showChat ? renderFollowUpSection(q.id, history) : ""}
+      `;
+    }
+
+    function renderEssayBody(q) {
+      const draft = STATE.session.essayDrafts[q.id] || "";
+      const grade = STATE.session.aiGrades[q.id];
+      const history = STATE.session.followUps[q.id] || [];
+      const showHints = Boolean(STATE.openHints[q.id]);
+      const showRubric = Boolean(STATE.openRubrics[q.id]);
+      const rubric = q.gradingRubric || {};
+
+      let evalHtml = "";
+      if (grade) {
+        const vLower = (grade.verdict || "").toLowerCase();
+        const vCls = vLower.includes("strong") ? "strong" : vLower.includes("misconception") ? "misconception" : "partial";
+        evalHtml = `
+          <div class="ai-eval-card">
+            <div class="ai-eval-header">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <span class="verdict-pill ${vCls}">${esc(grade.verdict)}</span>
+                <span style="font-size:11px;color:var(--text-muted);">${esc(grade.model || "")}</span>
+              </div>
+              <div class="score-chips">
+                <span class="score-chip">Accuracy ${grade.scores?.accuracy ?? "-"}/10</span>
+                <span class="score-chip">Mechanism ${grade.scores?.mechanisticDepth ?? "-"}/10</span>
+                <span class="score-chip">Improvement ${grade.scores?.constructiveInsight ?? "-"}/10</span>
+              </div>
+            </div>
+            <div class="ai-eval-body">
+              ${grade.strengths?.length ? `<div class="ai-section"><div class="ai-section-title">1. Strengths Captured</div><ul>${grade.strengths.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+              ${grade.precisionCheck?.length ? `<div class="ai-section"><div class="ai-section-title">2. Precision Check &amp; Paper Nuances</div><ul>${grade.precisionCheck.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+              ${grade.improvementElevation ? `<div class="ai-section"><div class="ai-section-title">3. Elevating Your Constructive Improvement Direction</div><div>${esc(grade.improvementElevation)}</div></div>` : ""}
+              ${grade.academicEnglishUpgrade ? `<div class="ai-section"><div class="ai-section-title" style="display:flex;justify-content:space-between;"><span>4. Academic English Upgrade</span><button class="mini-ctrl" data-copy-upgrade="${esc(q.id)}">Copy</button></div><div class="upgrade-quote">${esc(grade.academicEnglishUpgrade)}</div></div>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <textarea class="essay-textarea" id="essay-${esc(q.id)}" data-essay-q="${esc(q.id)}" placeholder="Write your response in Academic English (mixed-language rough notes are also understood fairly and upgraded into polished Academic English)...">${esc(draft)}</textarea>
+        <div class="essay-meta-row">
+          <span class="word-count" id="wc-${esc(q.id)}">${countWords(draft)} words · Auto-saved to Zotero</span>
+          <div style="display:flex;gap:5px;">
+            ${q.structuralHints?.length ? `<button class="mini-ctrl" data-toggle-hint="${esc(q.id)}">${showHints ? "Hide Guiding Prompts" : "Guiding Prompts"}</button>` : ""}
+            <button class="mini-ctrl" data-toggle-rubric="${esc(q.id)}">${showRubric ? "Hide Reference Key Points" : "Reference Key Points"}</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ai" data-grade-q="${esc(q.id)}">✦ ${grade ? "Re-Analyze with AI (API)" : "Analyze My Answer with AI (API)"}</button>
+        </div>
+        ${showHints ? `<div class="feedback-box hint"><strong>Guiding Structure:</strong><ul style="margin:5px 0 0;padding-left:18px;">${(q.structuralHints || []).map((h) => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
+        ${showRubric ? `<div class="feedback-box"><strong>Reference Key Points (${esc(q.pdfLocation)}):</strong><ul style="margin:5px 0 7px;padding-left:18px;">${(rubric.corePoints || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>${rubric.constructiveAngles?.length ? `<strong>Constructive Improvement Levers:</strong><ul style="margin:4px 0 7px;padding-left:18px;">${rubric.constructiveAngles.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}${rubric.referenceSynthesis ? `<div><strong>Model Synthesis:</strong> <em>${esc(rubric.referenceSynthesis)}</em></div>` : ""}</div>` : ""}
+        ${evalHtml}
+        ${(grade || history.length > 0) ? renderFollowUpSection(q.id, history) : ""}
+      `;
+    }
+
+    function renderFollowUpSection(qid, history) {
+      return `
+        <div class="followup-box">
+          <div class="followup-title">Academic Follow-up Sparring (Multi-Turn · English)</div>
+          ${history.length ? `<div class="followup-thread">${history.map((m) => `<div class="chat-msg ${m.role === "user" ? "user" : "assistant"}"><div class="chat-role">${m.role === "user" ? "You" : `AI Advisor${m.model ? " · " + esc(m.model) : ""}`}</div><div>${esc(m.content)}</div></div>`).join("")}</div>` : ""}
+          <div class="followup-input-row">
+            <input class="followup-input" id="fup-input-${esc(qid)}" placeholder="Ask a follow-up question or test a refined improvement hypothesis…" />
+            <button class="btn btn-primary btn-sm" data-send-fup="${esc(qid)}">Send</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindQuestionEvents(passage) {
+      const rightPane = document.getElementById("rightPane");
+      rightPane.querySelectorAll("[data-locate-q]").forEach((b) => b.addEventListener("click", () => locateInLeftPane(b.dataset.locateQ, b.dataset.para, b.dataset.vis)));
+      rightPane.querySelectorAll("[data-jump-pdf]").forEach((el) => {
+        const pg = parseInt(el.dataset.jumpPdf, 10);
+        if (pg && STATE.bundle.hasPdf) el.addEventListener("click", () => getHost().jumpToPdfPage(ITEM_ID, pg).catch((e) => showToast(e.message, "err")));
+      });
+      rightPane.querySelectorAll("[data-flag-q]").forEach((b) => b.addEventListener("click", () => {
+        const set = new Set(STATE.session.flagged || []);
+        if (set.has(b.dataset.flagQ)) set.delete(b.dataset.flagQ); else set.add(b.dataset.flagQ);
+        STATE.session.flagged = [...set]; scheduleSessionSave(); renderRightPane(); renderBottomNav();
+      }));
+      rightPane.querySelectorAll("[data-mcq-q]").forEach((el) => el.addEventListener("click", () => {
+        STATE.session.objectiveAnswers[el.dataset.mcqQ] = el.dataset.opt; STATE.activeQuestionId = el.dataset.mcqQ;
+        scheduleSessionSave(); renderRightPane(); renderBottomNav();
+      }));
+      rightPane.querySelectorAll("[data-tfng-q]").forEach((b) => b.addEventListener("click", () => {
+        STATE.session.objectiveAnswers[b.dataset.tfngQ] = b.dataset.val; STATE.activeQuestionId = b.dataset.tfngQ;
+        scheduleSessionSave(); renderRightPane(); renderBottomNav();
+      }));
+      rightPane.querySelectorAll("[data-match-q]").forEach((sel) => sel.addEventListener("change", () => {
+        STATE.session.objectiveAnswers[sel.dataset.matchQ] = STATE.session.objectiveAnswers[sel.dataset.matchQ] || {};
+        STATE.session.objectiveAnswers[sel.dataset.matchQ][sel.dataset.matchItem] = sel.value;
+        STATE.activeQuestionId = sel.dataset.matchQ; scheduleSessionSave(); renderBottomNav();
+      }));
+      rightPane.querySelectorAll("[data-check-obj]").forEach((b) => b.addEventListener("click", () => {
+        const q = passage.questions.find((x) => x.id === b.dataset.checkObj);
+        if (!isObjectiveAnswered(q)) { showToast("Please select an answer first.", "err"); return; }
+        STATE.session.objectiveChecked[q.id] = true; scheduleSessionSave(); renderRightPane(); renderPassageTabs(); renderBottomNav();
+      }));
+      rightPane.querySelectorAll("[data-toggle-obj-chat]").forEach((b) => b.addEventListener("click", () => { STATE.openObjChat[b.dataset.toggleObjChat] = !STATE.openObjChat[b.dataset.toggleObjChat]; renderRightPane(); }));
+      rightPane.querySelectorAll("[data-essay-q]").forEach((ta) => ta.addEventListener("input", () => {
+        const qid = ta.dataset.essayQ;
+        STATE.session.essayDrafts[qid] = ta.value; STATE.activeQuestionId = qid;
+        const wc = document.getElementById(`wc-${qid}`);
+        if (wc) wc.textContent = `${countWords(ta.value)} words · Auto-saved to Zotero`;
+        scheduleSessionSave(); renderPassageTabs(); renderBottomNav();
+      }));
+      rightPane.querySelectorAll("[data-toggle-hint]").forEach((b) => b.addEventListener("click", () => { STATE.openHints[b.dataset.toggleHint] = !STATE.openHints[b.dataset.toggleHint]; renderRightPane(); }));
+      rightPane.querySelectorAll("[data-toggle-rubric]").forEach((b) => b.addEventListener("click", () => { STATE.openRubrics[b.dataset.toggleRubric] = !STATE.openRubrics[b.dataset.toggleRubric]; renderRightPane(); }));
+      rightPane.querySelectorAll("[data-copy-upgrade]").forEach((b) => b.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(STATE.session.aiGrades[b.dataset.copyUpgrade]?.academicEnglishUpgrade || ""); showToast("Copied polished Academic English.", "ok"); }
+        catch { showToast("Copy failed.", "err"); }
+      }));
+
+      rightPane.querySelectorAll("[data-grade-q]").forEach((b) => b.addEventListener("click", async () => {
+        const qid = b.dataset.gradeQ;
+        const ans = (STATE.session.essayDrafts[qid] || "").trim();
+        if (!ans) { showToast("Write your response before running AI analysis.", "err"); return; }
+        const orig = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spinner"></span> Analyzing against paper…`;
+        try {
+          const grade = await getHost().gradeEssay(ITEM_ID, qid, ans);
+          STATE.session.aiGrades[qid] = grade;
+          renderRightPane(); renderPassageTabs(); renderBottomNav();
+          showToast(`${qid} analyzed: ${grade.verdict}`, "ok");
+        } catch (err) {
+          showToast(err.message, "err");
+          if (/API key|Model name/i.test(err.message)) openApiSettings();
+        } finally { b.disabled = false; b.innerHTML = orig; }
+      }));
+
+      rightPane.querySelectorAll("[data-send-fup]").forEach((b) => {
+        const qid = b.dataset.sendFup;
+        const send = async () => {
+          const inp = document.getElementById(`fup-input-${qid}`);
+          const msg = (inp?.value || "").trim();
+          if (!msg) return;
+          b.disabled = true; b.innerHTML = `<span class="spinner"></span>`;
+          try {
+            const history = await getHost().sendFollowUp(ITEM_ID, qid, msg);
+            STATE.session.followUps[qid] = history;
+            renderRightPane();
+            document.getElementById(`fup-input-${qid}`)?.focus();
+          } catch (err) {
+            showToast(err.message, "err");
+            if (/API key|Model name/i.test(err.message)) openApiSettings();
+          } finally { b.disabled = false; b.textContent = "Send"; }
+        };
+        b.addEventListener("click", send);
+        document.getElementById(`fup-input-${qid}`)?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+      });
+    }
+
+    function locateInLeftPane(qid, paraLabel, visualId) {
+      document.querySelectorAll(".ev-active").forEach((el) => el.classList.remove("ev-active"));
+      document.querySelectorAll(".para-flash").forEach((el) => el.classList.remove("para-flash"));
+      const marks = [...document.querySelectorAll("#leftPane mark.ev")].filter((m) => (m.dataset.q || "").split(",").map((s) => s.trim()).includes(qid));
+      let target = null;
+      if (marks.length) { marks.forEach((m) => m.classList.add("ev-active")); target = marks[0]; }
+      if (paraLabel) { const pEl = document.getElementById(`para-${paraLabel}`); if (pEl) { pEl.classList.add("para-flash"); if (!target) target = pEl; setTimeout(() => pEl.classList.remove("para-flash"), 2500); } }
+      if (visualId) { const vEl = document.getElementById(`visual-${visualId}`); if (vEl) { vEl.classList.add("para-flash"); if (!target) target = vEl; setTimeout(() => vEl.classList.remove("para-flash"), 2500); } }
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function jumpToQuestion(pidx, qid, alsoLocateLeft) {
+      if (pidx !== STATE.activePassage) { STATE.activePassage = pidx; STATE.session.activePassageIndex = pidx; STATE.filterMode = "all"; renderAll(); }
+      STATE.activeQuestionId = qid; renderBottomNav();
+      const card = document.getElementById(`qcard-${qid}`);
+      if (card) { card.scrollIntoView({ behavior: "smooth", block: "start" }); card.classList.add("q-flash"); setTimeout(() => card.classList.remove("q-flash"), 1600); }
+      if (alsoLocateLeft) {
+        const q = STATE.exam.passages[STATE.activePassage].questions.find((x) => x.id === qid);
+        if (q) locateInLeftPane(q.id, q.anchorParagraph, q.anchorVisual || "");
+      }
+    }
+
+    function switchPassage(idx) {
+      if (idx < 0 || idx >= STATE.exam.passages.length) return;
+      STATE.activePassage = idx; STATE.session.activePassageIndex = idx;
+      STATE.activeQuestionId = STATE.exam.passages[idx].questions[0]?.id || null;
+      scheduleSessionSave(); renderAll();
+      document.getElementById("leftPane").scrollTop = 0;
+      document.getElementById("rightPane").scrollTop = 0;
+    }
+
+    function renderAll() { renderApiBadge(); renderPassageTabs(); renderLeftPane(); renderRightPane(); renderBottomNav(); }
+
+    /* ---------------- Generation, Import & Export ---------------- */
+    async function runGenerateExam() {
+      const btn = document.getElementById("genExamBtn");
+      const prog = document.getElementById("genProgress");
+      const progText = document.getElementById("genProgressText");
+      if (btn) btn.disabled = true;
+      if (prog) prog.classList.add("active");
+      let latestMsg = "Starting…";
+      const t0 = Date.now();
+      const tick = setInterval(() => {
+        const sec = Math.floor((Date.now() - t0) / 1000);
+        if (progText) progText.textContent = `${latestMsg} (${sec}s elapsed)`;
+      }, 1000);
+      try {
+        const exam = await getHost().generateExamForItem(ITEM_ID, (msg) => {
+          latestMsg = msg;
+          const sec = Math.floor((Date.now() - t0) / 1000);
+          if (progText) progText.textContent = `${msg} (${sec}s elapsed)`;
+          else showToast(msg);
+        });
+        STATE.exam = exam;
+        STATE.session = getHost().defaultSessionState();
+        STATE.activePassage = 0;
+        STATE.activeQuestionId = exam.passages[0]?.questions[0]?.id || null;
+        showExamMode();
+        const totalSec = Math.round((Date.now() - t0) / 1000);
+        showToast(`Generated 4-Passage, 16-Question IELTS Exam in ${totalSec}s!`, "ok");
+      } catch (err) {
+        showToast(err.message, "err");
+        if (/API key|Model name/i.test(err.message)) openApiSettings();
+      } finally {
+        clearInterval(tick);
+        if (btn) btn.disabled = !STATE.bundle?.hasPdf;
+        if (prog) prog.classList.remove("active");
+      }
+    }
+
+    async function runImportJson() {
+      try {
+        const ok = await getHost().importExamById(ITEM_ID);
+        if (ok) {
+          await boot(false);
+          showToast("Imported exam_data.json into this Zotero item!", "ok");
+        }
+      } catch (err) { showToast(err.message, "err"); }
+    }
+
+    async function runExportToZotero(btn) {
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Building & attaching PDF…`;
+      try {
+        await getHost().saveSessionById(ITEM_ID, STATE.session);
+        const res = await getHost().exportReportPdfToZotero(ITEM_ID);
+        const kb = Math.round((res.sizeBytes || 0) / 1024);
+        showToast(
+          res.attached
+            ? `✓ Attached ${res.fileName} (${kb} KB) directly as a child PDF under this Zotero item!`
+            : `✓ Saved ${res.fileName} (${kb} KB) to ${res.filePath}`,
+          "ok"
+        );
+      } catch (err) {
+        showToast("PDF Export failed: " + err.message, "err");
+      } finally { btn.disabled = false; btn.innerHTML = orig; }
+    }
+
+    /* ---------------- Modals & Controls ---------------- */
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openApiSettings() {
+      const cfg = getHost().getApiConfigMasked();
+      STATE.apiSummary = cfg;
+      document.getElementById("cfgProvider").value = cfg.provider || "openai-compatible";
+      document.getElementById("cfgBaseUrl").value = cfg.baseUrl || "";
+      document.getElementById("cfgModel").value = cfg.model || "";
+      const keyEl = document.getElementById("cfgApiKey");
+      keyEl.type = "password";
+      keyEl.value = cfg.apiKey || "";
+      document.getElementById("toggleKeyVisBtn").textContent = "👁 Show";
+      document.getElementById("cfgDisableThinking").checked = cfg.disableThinking !== false;
+      document.getElementById("savedKeyHint").textContent = cfg.hasApiKey ? `(Saved: ${cfg.maskedKey})` : "(Not configured yet)";
+      document.getElementById("apiTestStatus").style.display = "none";
+      openModal("apiModal");
+    }
+
+    function renderSynthModal() {
+      const body = document.getElementById("synthModalBody");
+      const syn = STATE.session?.overallSynthesis;
+      if (!syn) {
+        body.innerHTML = `<div style="font-size:13px;line-height:1.6;color:var(--text-secondary);">Click <strong>Generate / Refresh AI Synthesis</strong> to summarize your full reading session into the Page-1 Executive Brief and Constructive Improvement Roadmap before attaching the A4 PDF to this Zotero item.</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="ai-section"><div class="ai-section-title">Executive Takeaway (${esc(syn.model || "AI")})</div><div style="line-height:1.58;">${esc(syn.executiveTakeaway)}</div></div>
+        <div class="ai-section"><div class="ai-section-title">Mastery Assessment</div><div style="line-height:1.58;">${esc(syn.masterySummary)}</div></div>
+        ${syn.keyCorrections?.length ? `<div class="ai-section"><div class="ai-section-title">Key Nuances &amp; Corrections</div><ul>${syn.keyCorrections.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
+        ${syn.consolidatedImprovementRoadmap?.length ? `<div class="ai-section"><div class="ai-section-title">Constructive Improvement Roadmap</div>${syn.consolidatedImprovementRoadmap.map((r) => `<div class="feedback-box" style="margin-top:6px;"><strong>${esc(r.title)}</strong><div style="margin-top:3px;color:var(--text-secondary);">${esc(r.rationale)}</div><div style="margin-top:3px;"><strong>Next Step:</strong> ${esc(r.actionableDesign)}</div></div>`).join("")}</div>` : ""}
+      `;
+    }
+
+    // Selection highlighter
+    let pendingSel = null;
+    document.getElementById("leftPane").addEventListener("mouseup", (e) => {
+      const sel = window.getSelection();
+      const text = sel ? sel.toString().trim() : "";
+      const pop = document.getElementById("hlPopover");
+      if (!text || text.length < 3 || text.length > 400) { pop.style.display = "none"; pendingSel = null; return; }
+      const paraBody = sel.anchorNode?.parentElement?.closest("[data-para-body]");
+      if (!paraBody) { pop.style.display = "none"; return; }
+      pendingSel = { paragraphLabel: paraBody.dataset.paraBody, text };
+      pop.style.left = `${Math.min(window.innerWidth - 180, e.clientX - 40)}px`;
+      pop.style.top = `${Math.max(10, e.clientY - 44)}px`;
+      pop.style.display = "flex";
+    });
+    document.querySelectorAll(".hl-swatch").forEach((sw) => sw.addEventListener("click", () => {
+      if (!pendingSel || !STATE.exam) return;
+      const p = STATE.exam.passages[STATE.activePassage];
+      STATE.session.highlights = STATE.session.highlights || {};
+      STATE.session.highlights[p.id] = STATE.session.highlights[p.id] || [];
+      STATE.session.highlights[p.id].push({ id: `hl_${Date.now()}`, paragraphLabel: pendingSel.paragraphLabel, text: pendingSel.text, color: sw.dataset.hl });
+      scheduleSessionSave(); document.getElementById("hlPopover").style.display = "none"; window.getSelection()?.removeAllRanges(); pendingSel = null; renderLeftPane();
+    }));
+    document.addEventListener("mousedown", (e) => { if (!e.target.closest("#hlPopover")) document.getElementById("hlPopover").style.display = "none"; });
+
+    // Splitter
+    const splitter = document.getElementById("splitter");
+    const leftPaneEl = document.getElementById("leftPane");
+    let dragging = false;
+    splitter.addEventListener("mousedown", () => { dragging = true; splitter.classList.add("dragging"); document.body.style.userSelect = "none"; });
+    window.addEventListener("mousemove", (e) => { if (dragging) leftPaneEl.style.width = `${Math.max(28, Math.min(72, (e.clientX / window.innerWidth) * 100))}%`; });
+    window.addEventListener("mouseup", () => { if (dragging) { dragging = false; splitter.classList.remove("dragging"); document.body.style.userSelect = ""; } });
+
+    // Bind static buttons
+    document.getElementById("toggleAnchors").addEventListener("change", (e) => document.body.classList.toggle("hide-anchors", !e.target.checked));
+    document.querySelectorAll("[data-font]").forEach((b) => b.addEventListener("click", () => { document.documentElement.dataset.font = b.dataset.font; document.querySelectorAll("[data-font]").forEach((x) => x.classList.toggle("active", x === b)); }));
+    document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", () => { document.documentElement.dataset.theme = b.dataset.theme; document.querySelectorAll("[data-theme]").forEach((x) => x.classList.toggle("active", x === b)); }));
+    document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
+    document.querySelectorAll(".modal-backdrop").forEach((bg) => bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); }));
+
+    document.getElementById("openApiModalBtn").addEventListener("click", openApiSettings);
+    document.getElementById("openApiLauncherBtn").addEventListener("click", openApiSettings);
+    document.getElementById("genExamBtn").addEventListener("click", runGenerateExam);
+    document.getElementById("regenExamBtn").addEventListener("click", () => {
+      if (confirm("Generate a brand-new 4-Passage IELTS exam from the attached PDF? This replaces the current exam for this item.")) {
+        showLauncherMode();
+        runGenerateExam();
+      }
+    });
+    document.getElementById("importJsonLauncherBtn").addEventListener("click", runImportJson);
+    document.getElementById("importJsonTopBtn").addEventListener("click", runImportJson);
+    document.getElementById("openSynthBtn").addEventListener("click", () => { renderSynthModal(); openModal("synthModal"); });
+    document.getElementById("exportPdfBtn").addEventListener("click", (e) => runExportToZotero(e.currentTarget));
+    document.getElementById("exportFromSynthBtn").addEventListener("click", (e) => runExportToZotero(e.currentTarget));
+    document.getElementById("saveNoteBtn").addEventListener("click", async () => {
+      try {
+        await getHost().saveSessionById(ITEM_ID, STATE.session);
+        await getHost().saveSummaryNoteToZotero(ITEM_ID);
+        showToast("✓ Saved reading summary as a Zotero Child Note!", "ok");
+      } catch (err) { showToast(err.message, "err"); }
+    });
+    document.getElementById("prevPassageBtn").addEventListener("click", () => switchPassage(STATE.activePassage - 1));
+    document.getElementById("nextPassageBtn").addEventListener("click", () => switchPassage(STATE.activePassage + 1));
+
+    document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+      const p = PRESETS[b.dataset.preset];
+      document.getElementById("cfgProvider").value = p.provider;
+      document.getElementById("cfgBaseUrl").value = p.baseUrl;
+      document.getElementById("cfgModel").value = p.model;
+    }));
+
+    document.getElementById("toggleKeyVisBtn").addEventListener("click", (e) => {
+      const inp = document.getElementById("cfgApiKey");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      e.currentTarget.textContent = show ? "🙈 Hide" : "👁 Show";
+    });
+
+    document.getElementById("testApiBtn").addEventListener("click", async () => {
+      const box = document.getElementById("apiTestStatus");
+      box.style.display = "block"; box.style.background = "var(--surface-alt)"; box.style.color = "var(--text)"; box.textContent = "Testing connection…";
+      try {
+        const res = await getHost().testConnection({
+          provider: document.getElementById("cfgProvider").value,
+          baseUrl: document.getElementById("cfgBaseUrl").value.trim(),
+          model: document.getElementById("cfgModel").value.trim(),
+          apiKey: document.getElementById("cfgApiKey").value.trim() || "__KEEP_EXISTING__",
+          disableThinking: document.getElementById("cfgDisableThinking").checked
+        });
+        box.style.background = "var(--success-soft)"; box.style.color = "var(--success)";
+        box.textContent = `✓ Connected in ${res.latencyMs} ms ("${res.reply}")`;
+      } catch (err) {
+        box.style.background = "var(--danger-soft)"; box.style.color = "var(--danger)";
+        box.textContent = `✗ Failed: ${err.message}`;
+      }
+    });
+
+    document.getElementById("saveApiBtn").addEventListener("click", () => {
+      const saved = getHost().saveApiConfig({
+        provider: document.getElementById("cfgProvider").value,
+        baseUrl: document.getElementById("cfgBaseUrl").value.trim(),
+        model: document.getElementById("cfgModel").value.trim(),
+        apiKey: document.getElementById("cfgApiKey").value.trim(),
+        disableThinking: document.getElementById("cfgDisableThinking").checked
+      });
+      STATE.apiSummary = saved;
+      renderApiBadge();
+      closeModal("apiModal");
+      showToast(`Saved API configuration (${saved.model}).`, "ok");
+    });
+
+    document.getElementById("runSynthBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget; const orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Synthesizing…`;
+      try {
+        await getHost().saveSessionById(ITEM_ID, STATE.session);
+        STATE.session.overallSynthesis = await getHost().synthesizeOverall(ITEM_ID);
+        renderSynthModal();
+        showToast("Executive synthesis ready for Zotero PDF!", "ok");
+      } catch (err) {
+        showToast(err.message, "err");
+        if (/API key|Model name/i.test(err.message)) openApiSettings();
+      } finally { btn.disabled = false; btn.innerHTML = orig; }
+    });
+
+    document.getElementById("timerBtn").addEventListener("click", () => {
+      STATE.timerRunning = !STATE.timerRunning;
+      document.getElementById("timerIcon").textContent = STATE.timerRunning ? "⏱" : "⏸";
+    });
+    setInterval(() => {
+      if (!STATE.exam || !STATE.session || !STATE.timerRunning) return;
+      STATE.session.timerSeconds = (STATE.session.timerSeconds || 0) + 1;
+      document.getElementById("timerText").textContent = formatTime(STATE.session.timerSeconds);
+      if (STATE.session.timerSeconds % 15 === 0) scheduleSessionSave();
+    }, 1000);
+
+    async function boot(allowAutoGen = true) {
+      try {
+        const bundle = await getHost().getExamBundle(ITEM_ID);
+        STATE.bundle = bundle;
+        STATE.exam = bundle.exam;
+        STATE.session = bundle.session;
+        STATE.apiSummary = bundle.apiSummary;
+
+        if (bundle.exam) {
+          STATE.activePassage = Math.min(bundle.session.activePassageIndex || 0, bundle.exam.passages.length - 1);
+          STATE.activeQuestionId = bundle.exam.passages[STATE.activePassage]?.questions[0]?.id || null;
+          showExamMode();
+        } else {
+          showLauncherMode();
+          if (allowAutoGen && AUTO_GEN && bundle.hasPdf) {
+            runGenerateExam();
+          }
+        }
+      } catch (err) {
+        document.getElementById("paperTitleTop").textContent = "Failed to initialize Paper IELTS Reader";
+        showToast(err.message, "err");
+      }
+    }
+    boot(true);
+  </script>
+</body>
+</html>

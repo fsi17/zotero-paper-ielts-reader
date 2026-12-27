@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PaperIELTSExam",
+  "type": "object",
+  "required": ["meta", "passages"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["id", "title", "authors", "firstAuthor", "year", "journal", "shortTopic", "paperType", "totalPages", "abstractOneLiner"],
+      "properties": {
+        "id": { "type": "string", "description": "Filesystem-safe slug, e.g. 2026_Alvarenga_SLIPS_Aquatic_Locomotion" },
+        "title": { "type": "string" },
+        "authors": { "type": "string" },
+        "firstAuthor": { "type": "string" },
+        "year": { "type": "integer" },
+        "journal": { "type": "string" },
+        "doi": { "type": "string" },
+        "shortTopic": { "type": "string", "description": "Short filesystem-safe keyword for PDF filename, e.g. SLIPS_Aquatic_Locomotion" },
+        "paperType": { "type": "string", "enum": ["experimental", "computational", "theoretical", "review"] },
+        "totalPages": { "type": "integer" },
+        "estimatedMinutes": { "type": "integer" },
+        "abstractOneLiner": { "type": "string" },
+        "keyTakeaways": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "passages": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "number", "title", "lensTag", "pdfPages", "introNote", "paragraphs", "questions"],
+        "properties": {
+          "id": { "type": "string" },
+          "number": { "type": "integer" },
+          "title": { "type": "string" },
+          "lensTag": { "type": "string" },
+          "pdfPages": { "type": "string" },
+          "introNote": { "type": "string" },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "pdfLocation", "linkedQuestions", "html"],
+              "properties": {
+                "label": { "type": "string", "description": "A, B, C, D..." },
+                "heading": { "type": "string" },
+                "pdfLocation": { "type": "string" },
+                "linkedQuestions": { "type": "array", "items": { "type": "string" } },
+                "html": { "type": "string", "description": "Authentic English academic prose with <mark class='ev' data-q='Q1'>...</mark> evidence spans" }
+              }
+            }
+          },
+          "visuals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "title", "pdfLocation", "linkedQuestions", "html"],
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "caption": { "type": "string" },
+                "pdfLocation": { "type": "string" },
+                "linkedQuestions": { "type": "array", "items": { "type": "string" } },
+                "html": { "type": "string", "description": "Clean inline HTML table, equation card, or SVG figure faithfully grounded in the paper" }
+              }
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "number", "type", "skillTag", "targetLabel", "pdfLocation", "anchorParagraph", "prompt"],
+              "properties": {
+                "id": { "type": "string", "description": "Q1..Q16" },
+                "number": { "type": "integer" },
+                "type": { "type": "string", "enum": ["mcq", "tfng", "matching", "essay"] },
+                "essayKind": { "type": "string", "enum": ["feynman", "improvement"] },
+                "skillTag": { "type": "string" },
+                "targetLabel": { "type": "string" },
+                "pdfLocation": { "type": "string" },
+                "anchorParagraph": { "type": "string" },
+                "anchorVisual": { "type": "string" },
+                "anchorQuote": { "type": "string" },
+                "prompt": { "type": "string" },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["key", "text"],
+                    "properties": {
+                      "key": { "type": "string" },
+                      "text": { "type": "string" }
+                    }
+                  }
+                },
+                "matchingItems": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "label", "answer"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "label": { "type": "string" },
+                      "answer": { "type": "string" }
+                    }
+                  }
+                },
+                "matchingPool": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["key", "text"],
+                    "properties": {
+                      "key": { "type": "string" },
+                      "text": { "type": "string" }
+                    }
+                  }
+                },
+                "correctAnswer": { "type": "string" },
+                "explanation": { "type": "string" },
+                "structuralHints": { "type": "array", "items": { "type": "string" } },
+                "gradingRubric": {
+                  "type": "object",
+                  "properties": {
+                    "corePoints": { "type": "array", "items": { "type": "string" } },
+                    "constructiveAngles": { "type": "array", "items": { "type": "string" } },
+                    "commonPitfalls": { "type": "array", "items": { "type": "string" } },
+                    "referenceSynthesis": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "name": "Paper IELTS Reader",
+  "version": "1.0.3",
+  "description": "Transform any Zotero PDF paper into an all-English IELTS Computer-Delivered dual-pane reading comprehension & constructive-improvement exam with live LLM API grading, multi-turn follow-up discussion, and one-click A4 PDF report attachment directly to the Zotero item.",
+  "author": "fsi17",
+  "homepage_url": "https://github.com/fsi17/zotero-paper-ielts-reader",
+  "icons": {
+    "48": "content/icons/icon48.svg",
+    "96": "content/icons/icon48.svg"
+  },
+  "applications": {
+    "zotero": {
+      "id": "paper-ielts-reader@fsi17.github.io",
+      "update_url": "https://raw.githubusercontent.com/fsi17/zotero-paper-ielts-reader/main/update.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "12.*"
+    }
+  }
+}

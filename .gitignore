@@ -1,0 +1,17 @@
+# Build artifacts (attached to GitHub Releases rather than tracked in git)
+dist/
+*.xpi
+
+# Local configs, secrets, and exam sessions
+.env
+.env.*
+config.json
+session_state.json
+.tmp_report_*.html
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

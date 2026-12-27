@@ -1,0 +1,9 @@
+pref("extensions.paperieltsreader.provider", "openai-compatible");
+pref("extensions.paperieltsreader.baseUrl", "https://api.deepseek.com/v1");
+pref("extensions.paperieltsreader.model", "deepseek-chat");
+pref("extensions.paperieltsreader.apiKey", "");
+pref("extensions.paperieltsreader.temperature", "0.3");
+pref("extensions.paperieltsreader.disableThinking", true);
+pref("extensions.paperieltsreader.maxPdfChars", "60000");
+pref("extensions.paperieltsreader.autoAttachPdf", true);
+pref("extensions.paperieltsreader.customBrowserPath", "");

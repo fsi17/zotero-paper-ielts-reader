@@ -1,0 +1,18 @@
+{
+  "addons": {
+    "paper-ielts-reader@fsi17.github.io": {
+      "updates": [
+        {
+          "version": "1.0.3",
+          "update_link": "https://github.com/fsi17/zotero-paper-ielts-reader/releases/download/v1.0.3/paper-ielts-reader-1.0.3.xpi",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "7.0",
+              "strict_max_version": "12.*"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
