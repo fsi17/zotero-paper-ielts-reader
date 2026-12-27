@@ -21,6 +21,16 @@
               "strict_max_version": "12.*"
             }
           }
+        },
+        {
+          "version": "1.1.1",
+          "update_link": "https://github.com/fsi17/zotero-paper-ielts-reader/releases/download/v1.1.1/paper-ielts-reader-1.1.1.xpi",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "7.0",
+              "strict_max_version": "12.*"
+            }
+          }
         }
       ]
     }

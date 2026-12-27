@@ -7,7 +7,7 @@
       <html:label>API Protocol</html:label>
       <menulist preference="extensions.paperieltsreader.provider" native="true">
         <menupopup>
-          <menuitem label="OpenAI-Compatible (DeepSeek / OpenAI / SiliconFlow / OpenRouter / Ollama)" value="openai-compatible"/>
+          <menuitem label="OpenAI-Compatible (DashScope Qwen / DeepSeek / OpenAI / SiliconFlow / OpenRouter / Ollama)" value="openai-compatible"/>
           <menuitem label="Google Gemini REST API" value="gemini"/>
           <menuitem label="Anthropic Claude Messages API" value="anthropic"/>
         </menupopup>
@@ -15,11 +15,11 @@
 
       <html:label>Base URL</html:label>
       <html:input type="text" preference="extensions.paperieltsreader.baseUrl" style="width: 100%;"
-                  placeholder="e.g. https://api.deepseek.com/v1  or  https://api.openai.com/v1"/>
+                  placeholder="e.g. https://dashscope.aliyuncs.com/compatible-mode/v1  or  https://api.openai.com/v1"/>
 
       <html:label>Model Name</html:label>
       <html:input type="text" preference="extensions.paperieltsreader.model" style="width: 100%;"
-                  placeholder="e.g. deepseek-chat / gpt-4o-mini / gemini-2.5-flash / claude-sonnet-4-20250514"/>
+                  placeholder="e.g. qwen3.7-plus / qwen3.8-flash / qwen4-max / gpt-4o-mini / gemini-2.5-flash"/>
 
       <html:label>API Key</html:label>
       <html:input type="password" preference="extensions.paperieltsreader.apiKey" style="width: 100%;"
@@ -36,20 +36,16 @@
                   placeholder="Leave blank to auto-detect Microsoft Edge / Google Chrome"/>
     </html:div>
 
-    <html:div style="margin-top: 12px;">
-      <checkbox preference="extensions.paperieltsreader.disableThinking" native="true"
-                label="Fast Mode: Disable internal thinking (enable_thinking: false) for DashScope/Qwen models (5× faster exam generation &amp; grading)"/>
-    </html:div>
+    <checkbox preference="extensions.paperieltsreader.disableThinking" native="true"
+              label="Fast Mode: Disable internal thinking (enable_thinking: false) for DashScope/Qwen models (5x faster)"/>
 
-    <html:div style="margin-top: 8px;">
-      <checkbox preference="extensions.paperieltsreader.autoAttachPdf" native="true"
-                label="Automatically attach exported A4 Reading Report PDF as a child PDF under the Zotero item"/>
-    </html:div>
+    <checkbox preference="extensions.paperieltsreader.autoAttachPdf" native="true"
+              label="Automatically attach exported A4 Reading Report PDF as a child PDF under the Zotero item"/>
 
     <html:p style="color: var(--fill-secondary, #666); margin-top: 12px; max-width: 680px; line-height: 1.5;">
-      You can also adjust presets (DeepSeek, OpenAI, Gemini, Anthropic, SiliconFlow, OpenRouter, Ollama) and run a live
-      <strong>Test Connection</strong> directly inside any Paper IELTS Reader tab via the top-right <em>API Settings</em> button.
-      All prompts, grading feedback, follow-up sparring, and exported Zotero PDF reports are generated in Academic English.
+      You can also choose quick presets (DashScope Qwen, DeepSeek, OpenAI, Gemini, Claude, SiliconFlow, OpenRouter, Ollama)
+      and run a live <html:strong>Test Connection</html:strong> directly inside any Paper IELTS Reader tab via the top-right
+      <html:em>API Settings</html:em> button.
     </html:p>
   </groupbox>
 </vbox>
