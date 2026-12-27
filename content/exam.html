@@ -316,6 +316,7 @@
     .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; margin-bottom: 16px; box-shadow: var(--shadow-sm); overflow: hidden; }
     .q-card.q-flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .q-card.essay-feynman { border-top: 3px solid var(--teal); }
+    .q-card.essay-boundary { border-top: 3px solid var(--warn); }
     .q-card.essay-improvement { border-top: 3px solid var(--indigo); }
     .q-card.objective-card { border-top: 3px solid var(--accent); }
     .q-locator-bar { background: var(--surface-alt); border-bottom: 1px solid var(--border); padding: 8px 13px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
@@ -324,6 +325,7 @@
     .q-type-badge { font-size: 10.5px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; border: 1px solid transparent; }
     .q-type-badge.obj { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
     .q-type-badge.feynman { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .q-type-badge.boundary { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
     .q-type-badge.improvement { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
     .q-target-chip { font-size: 11px; font-weight: 600; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; font-family: var(--font-mono); cursor: pointer; }
     .q-target-chip:hover { border-color: var(--accent); color: var(--accent); }
@@ -522,12 +524,12 @@
         <div class="launcher-kicker">Zotero Native Active Reading Agent · All Academic English</div>
         <h1 class="launcher-title" id="launcherTitle">Paper Title</h1>
         <p class="launcher-desc" id="launcherDesc">
-          Transform this Zotero paper into a structured <strong>4-Passage, 16-Question IELTS Computer-Delivered Reading Exam</strong>
-          (8 IELTS objective evidence-calibration checks + 8 Feynman mechanism &amp; constructive-improvement essays) with exact
-          paragraph/page anchors, live LLM API grading, multi-turn follow-up discussion, and one-click A4 PDF attachment back to this Zotero item.
+          Transform this Zotero paper into a structured <strong>4-Passage, 12-Essay Academic English Reading &amp; Synthesis Exam</strong>
+          paired directly with the original PDF on the left (Feynman Mechanism · Evidence Boundary · Constructive Improvement),
+          complete with one-click PDF page jump &amp; phrase highlight, live LLM API grading, multi-turn follow-up discussion, and one-click A4 PDF report attachment back to this Zotero item.
         </p>
         <div class="launcher-actions">
-          <button class="btn btn-ai" id="genExamBtn">✦ Generate 4-Passage Exam from Zotero PDF (AI)</button>
+          <button class="btn btn-ai" id="genExamBtn">✦ Generate 12-Essay Exam from Zotero PDF (AI)</button>
           <button class="btn" id="importJsonLauncherBtn">📂 Import Pre-built exam_data.json…</button>
           <button class="btn" id="openApiLauncherBtn">⚙ Configure API Settings</button>
         </div>
@@ -1095,7 +1097,7 @@
 
     function renderBottomNav() {
       const groups = document.getElementById("bottomNavGroups");
-      let objTotal = 0, objCorrect = 0, essayTotal = 0, essayGraded = 0;
+      let objTotal = 0, objCorrect = 0, essayTotal = 0, essayDrafted = 0, essayGraded = 0;
       groups.innerHTML = STATE.exam.passages.map((p, idx) => {
         const pills = p.questions.map((q) => {
           let cls = "q-pill";
@@ -1103,8 +1105,8 @@
           if ((STATE.session.flagged || []).includes(q.id)) cls += " flagged";
           if (q.type === "essay") {
             essayTotal++;
-            if (STATE.session.aiGrades[q.id]) { cls += " st-graded"; essayGraded++; }
-            else if ((STATE.session.essayDrafts[q.id] || "").trim()) cls += " st-draft";
+            if (STATE.session.aiGrades[q.id]) { cls += " st-graded"; essayGraded++; essayDrafted++; }
+            else if ((STATE.session.essayDrafts[q.id] || "").trim()) { cls += " st-draft"; essayDrafted++; }
           } else {
             objTotal++;
             if (STATE.session.objectiveChecked[q.id]) {
@@ -1118,7 +1120,9 @@
         return `<div class="nav-group"><span class="nav-group-label ${idx === STATE.activePassage ? "active" : ""}" data-pidx="${idx}">P${p.number}</span>${pills}</div>`;
       }).join("");
 
-      document.getElementById("progressSummary").textContent = `Obj ${objCorrect}/${objTotal} · AI-Graded Essays ${essayGraded}/${essayTotal}`;
+      document.getElementById("progressSummary").textContent = objTotal > 0
+        ? `Obj ${objCorrect}/${objTotal} · AI-Graded Essays ${essayGraded}/${essayTotal}`
+        : `Drafted ${essayDrafted}/${essayTotal} · AI-Graded ${essayGraded}/${essayTotal}`;
       groups.querySelectorAll(".q-pill").forEach((b) => b.addEventListener("click", () => jumpToQuestion(Number(b.dataset.pidx), b.dataset.qid, true)));
       groups.querySelectorAll(".nav-group-label").forEach((l) => l.addEventListener("click", () => switchPassage(Number(l.dataset.pidx))));
       document.getElementById("prevPassageBtn").disabled = STATE.activePassage === 0;
@@ -1256,9 +1260,13 @@
       const rightPane = document.getElementById("rightPane");
       const qFirst = p.questions[0]?.number ?? 1;
       const qLast = p.questions[p.questions.length - 1]?.number ?? p.questions.length;
-      const filtered = p.questions.filter((q) =>
-        STATE.filterMode === "obj" ? q.type !== "essay" : STATE.filterMode === "essay" ? q.type === "essay" : true
-      );
+      const hasObjectives = p.questions.some((q) => q.type !== "essay");
+      const filtered = p.questions.filter((q) => {
+        if (STATE.filterMode === "all") return true;
+        if (STATE.filterMode === "obj") return q.type !== "essay";
+        if (STATE.filterMode === "essay") return q.type === "essay";
+        return q.essayKind === STATE.filterMode;
+      });
 
       const startPg = parseInt(p.startPage, 10) || parseInt(p.questions?.[0]?.pdfPage, 10) || parseFirstPageNum(p.pdfPages) || 1;
       const guideBox = (STATE.leftMode === "pdf" && STATE.bundle?.hasPdf) ? `
@@ -1271,16 +1279,23 @@
         </div>
       ` : "";
 
-      rightPane.innerHTML = `
-        ${guideBox}
-        <div class="questions-toolbar">
-          <h2 class="questions-heading">Questions ${qFirst}–${qLast}</h2>
-          <div class="filter-pills">
+      const filterHtml = hasObjectives ? `
             <button class="mini-ctrl ${STATE.filterMode === "all" ? "active" : ""}" data-filter="all">All (${p.questions.length})</button>
             <button class="mini-ctrl ${STATE.filterMode === "obj" ? "active" : ""}" data-filter="obj">Objectives</button>
             <button class="mini-ctrl ${STATE.filterMode === "essay" ? "active" : ""}" data-filter="essay">Essays</button>
             <button class="btn btn-sm" id="checkAllObjBtn">Check Objectives</button>
-          </div>
+      ` : `
+            <button class="mini-ctrl ${STATE.filterMode === "all" ? "active" : ""}" data-filter="all">All (${p.questions.length})</button>
+            <button class="mini-ctrl ${STATE.filterMode === "feynman" ? "active" : ""}" data-filter="feynman">Feynman</button>
+            <button class="mini-ctrl ${STATE.filterMode === "boundary" ? "active" : ""}" data-filter="boundary">Evidence</button>
+            <button class="mini-ctrl ${STATE.filterMode === "improvement" ? "active" : ""}" data-filter="improvement">Improvement</button>
+      `;
+
+      rightPane.innerHTML = `
+        ${guideBox}
+        <div class="questions-toolbar">
+          <h2 class="questions-heading">${hasObjectives ? `Questions ${qFirst}–${qLast}` : `Essays Q${qFirst}–Q${qLast}`}</h2>
+          <div class="filter-pills">${filterHtml}</div>
         </div>
         ${filtered.map(renderQuestionCard).join("")}
       `;
@@ -1300,10 +1315,18 @@
     function renderQuestionCard(q) {
       const flagged = (STATE.session.flagged || []).includes(q.id);
       const isEssay = q.type === "essay";
-      const cardClass = isEssay ? (q.essayKind === "improvement" ? "essay-improvement" : "essay-feynman") : "objective-card";
-      const typeBadgeClass = isEssay ? (q.essayKind === "improvement" ? "improvement" : "feynman") : "obj";
+      const cardClass = isEssay
+        ? (q.essayKind === "improvement" ? "essay-improvement" : q.essayKind === "boundary" ? "essay-boundary" : "essay-feynman")
+        : "objective-card";
+      const typeBadgeClass = isEssay
+        ? (q.essayKind === "improvement" ? "improvement" : q.essayKind === "boundary" ? "boundary" : "feynman")
+        : "obj";
       const typeLabel = isEssay
-        ? (q.essayKind === "improvement" ? "Essay · Constructive Improvement" : "Essay · Feynman Mechanism")
+        ? (q.essayKind === "improvement"
+          ? "Essay · Constructive Improvement"
+          : q.essayKind === "boundary"
+            ? "Essay · Evidence Boundary"
+            : "Essay · Feynman Mechanism")
         : (q.type === "tfng" ? "True / False / Not Given" : q.type === "matching" ? "Feature Matching" : "Multiple Choice");
       const pg = parseInt(q.pdfPage, 10) || parseFirstPageNum(q.pdfLocation);
       const locateBtnLabel = (STATE.leftMode === "pdf" && STATE.bundle?.hasPdf)
@@ -1636,7 +1659,8 @@
         STATE.activeQuestionId = exam.passages[0]?.questions[0]?.id || null;
         showExamMode();
         const totalSec = Math.round((Date.now() - t0) / 1000);
-        showToast(`Generated 4-Passage, 16-Question IELTS Exam in ${totalSec}s!`, "ok");
+        const totalQ = exam.passages.reduce((n, p) => n + (p.questions?.length || 0), 0);
+        showToast(`Generated 4-Passage, ${totalQ}-Essay Exam in ${totalSec}s!`, "ok");
       } catch (err) {
         showToast(err.message, "err");
         if (/API key|Model name/i.test(err.message)) openApiSettings();

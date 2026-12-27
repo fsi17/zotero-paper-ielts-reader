@@ -17,9 +17,9 @@
   2. **Passage 2**：核心数据证据、对照控制与统计边界（Primary Evidence & Rigor）
   3. **Passage 3**：性能全貌、控制方程与参数尺度规律（Performance & Scaling）
   4. **Passage 4**：底层机理、反直觉现象解析与前沿改进路线（Mechanisms & Frontiers）
-- **偏重“费曼讲透机理 + 建设性改进分析”的全英文论述题**：
-  - 每篇 Passage 配 **2 道雅思客观校准题**（单选、`TRUE / FALSE / NOT GIVEN` 专测证据边界、特征配对）+ **2 道英文论述题**（1 道 **Feynman Mechanism** 讲透机理 + 1 道 **Constructive Improvement** 建设性分析可改进方向，不搞恶意挑刺）；
-  - 点击 **✦ Analyze My Answer with AI (API)**，模型从 **Accuracy / Mechanistic Depth / Constructive Insight** 三个维度进行全英文打分点评，自动把你的个人观点润色为地道学术表达（**Academic English Upgrade**），并支持题下无限**多轮英文追问**。
+- **全论述题深度输出模式（4 篇 Passage × 3 道深度英文论述 = 全卷 12 道核心论述）**：
+  - 每篇 Passage 围绕三大互补维度出题：**Feynman Mechanism（费曼讲透机理）** + **Evidence Boundary（精准界定证据边界与假设局限）** + **Constructive Improvement（建设性分析可改进方向，不搞恶意挑刺）**；
+  - 点击 **✦ Analyze My Answer with AI (API)**，模型对照原始 PDF 对应页全文，从 **Accuracy / Mechanistic Depth / Constructive Insight** 三个维度进行全英文打分点评，自动把你的观点润色为地道学术英文（**Academic English Upgrade**），并支持题下无限**多轮英文追问**。
 - **免本地服务、零 CORS、极速并发出题**：
   - 直接通过 Zotero 特权 `Zotero.HTTP.request` 与 `Zotero.PDFWorker` 运行，无需额外启动外部服务器；
   - 内置 **阿里云百炼（`qwen3.7-plus` / `qwen3.8-flash` / `qwen4-max`）**、**DeepSeek**、**OpenAI**、**Google Gemini**、**Anthropic Claude**、**SiliconFlow**、**OpenRouter**、**Ollama** 一键预设；

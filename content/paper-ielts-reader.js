@@ -12,7 +12,7 @@
 
 Zotero.PaperIELTSReader = {
   id: "paper-ielts-reader@fsi17.github.io",
-  version: "1.1.2",
+  version: "1.2.0",
   rootURI: null,
   prefPaneID: null,
   paneID: null,
@@ -1023,35 +1023,36 @@ Zotero.PaperIELTSReader = {
     const biblio = this.extractBiblioMeta(ctx.parent, totalPages);
 
     const schemaRules = [
-      "PDF-FIRST EXAM DESIGN RULES (THE READER VIEWS THE REAL ORIGINAL PDF ON THE LEFT — DO NOT REWRITE OR RE-TYPESET PASSAGE TEXT!):",
+      "PDF-FIRST ALL-ESSAY EXAM DESIGN RULES (THE READER VIEWS THE REAL ORIGINAL PDF ON THE LEFT — DO NOT REWRITE PASSAGE TEXT!):",
       "1. Output 100% crisp Academic English ONLY. Never invent numbers, p-values, equations, figures, or claims absent from the PDF text.",
-      "2. Set `paragraphs: []` and `visuals: []` on every passage (the original PDF is displayed directly on the left pane with all authentic figures, tables, and equations!). Instead provide `pdfPages` (e.g. 'PDF pp. 1–3'), `startPage` (integer first page of this section), and a crisp 1–2 sentence `introNote` guiding what to look for in the PDF.",
-      "3. Each passage MUST have EXACTLY 4 questions: 2 IELTS Objectives (choose from 'mcq', 'tfng', 'matching') + 2 Deep Academic Essays (1 `essayKind: 'feynman'` explaining core logic/mechanism in the reader's own words + 1 `essayKind: 'improvement'` analyzing constructive avenues for improvement—NEVER hostile nitpicking!).",
-      "4. ZERO-FRICTION PDF ANCHORING (CRITICAL): Every question MUST include:",
-      "   - `pdfPage`: exact integer page number (1-indexed) from the `=== [PDF Page N] ===` markers where the answer/evidence lives.",
+      "2. Set `paragraphs: []` and `visuals: []` on every passage (the original PDF is displayed directly on the left pane with all authentic figures, tables, and equations!). Provide `pdfPages` (e.g. 'PDF pp. 1–3'), `startPage` (integer first page of this section), and a crisp 1–2 sentence `introNote` guiding what to focus on in the PDF.",
+      "3. ALL QUESTIONS MUST BE DEEP OPEN-ENDED ESSAYS (`type: 'essay'`). Do NOT generate multiple-choice, True/False, or matching questions.",
+      "4. Each passage MUST have EXACTLY 3 essay questions covering these three complementary thinking lenses:",
+      "   - Essay 1 (`essayKind: 'feynman'`): Feynman Mechanism / Logic Reconstruction — ask the reader to explain a core mechanism, design choice, equation, or quantitative finding in their own words.",
+      "   - Essay 2 (`essayKind: 'boundary'`): Evidence Boundary & Precision — ask the reader to critically articulate how far the paper's data/assumptions actually reach (what is directly proved vs. statistically qualified, simplified, or left open).",
+      "   - Essay 3 (`essayKind: 'improvement'`): Constructive Improvement — ask the reader to analyze a core trade-off or simplifying assumption and propose concrete, physically/methodologically grounded improvements (constructive engineering mindset, NEVER hostile nitpicking).",
+      "5. ZERO-FRICTION PDF ANCHORING (CRITICAL): Every question MUST include:",
+      "   - `pdfPage`: exact integer page number (1-indexed) from the `=== [PDF Page N] ===` markers where the evidence lives.",
       "   - `targetLabel`: short pinpointed location, e.g. 'p. 3 · Results (Fig. 2)' or 'p. 7 · Discussion'.",
       "   - `pdfLocation`: e.g. 'PDF p. 3 · Results · Fig. 2'.",
-      "   - `anchorQuote`: a SHORT, CONTINUOUS 5–9 word phrase copied VERBATIM from that exact PDF page (NO ellipses '...', NO line-break hyphens, NO brackets) so the embedded PDF viewer can search and highlight it directly on the page!",
-      "5. For `mcq`: `options: [{key:'A',text:'...'},{key:'B',...},{key:'C',...},{key:'D',...}]`, `correctAnswer: 'B'`, `explanation`.",
-      "6. For `tfng`: `correctAnswer: 'TRUE' | 'FALSE' | 'NOT GIVEN'`, `explanation`. Use TFNG to sharpen evidence boundaries!",
-      "7. For `matching`: `matchingPool: [{key:'A',text:'...'}, ...]`, `matchingItems: [{id:'m1',label:'...',answer:'B'}, ...]`, `explanation`.",
-      "8. For `essay`: include `essayKind` ('feynman' or 'improvement'), `structuralHints` (2–3 strings), and `gradingRubric: { corePoints: [...], constructiveAngles: [...], commonPitfalls: [...], referenceSynthesis: '...' }`.",
+      "   - `anchorQuote`: a SHORT, CONTINUOUS 5–9 word phrase copied VERBATIM from that exact PDF page (NO ellipses '...', NO line-break hyphens, NO brackets) so the embedded PDF viewer highlights it directly on the page!",
+      "6. Every essay MUST include `skillTag`, `structuralHints` (2–3 concise guiding prompts), and `gradingRubric: { corePoints: [3-4 paper-grounded points], constructiveAngles: [2-3 constructive improvement levers], commonPitfalls: [1-2 misreading traps], referenceSynthesis: '4-5 sentence model Academic English synthesis' }`.",
     ].join("\n");
 
-    onProgress?.(`Stage 1/2 — Extracted ${text.length.toLocaleString()} chars (${totalPages || "?"} pages). Generating 16 PDF-anchored questions in parallel via ${this.getApiConfig().model}…`);
+    onProgress?.(`Stage 1/2 — Extracted ${text.length.toLocaleString()} chars (${totalPages || "?"} pages). Generating 12 PDF-anchored Academic English essays in parallel via ${this.getApiConfig().model}…`);
 
     const sys1 = [
-      "You are an expert cross-domain scientific reading educator designing PART 1 (Meta + Passages 1 & 2, Questions Q1–Q8) of an all-English IELTS Reading & Constructive-Improvement Exam paired directly with the original PDF.",
-      "SCOPE FOR PART 1 ONLY: Passage 1 covers Abstract, Introduction, Research Gap, Core Bet & Experimental/Methodological Design/Controls. Passage 2 covers the FIRST half of Results, Primary Quantitative Tables/Figures, Baseline Comparisons & Statistical Rigor.",
+      "You are an expert cross-domain scientific reading mentor designing PART 1 (Meta + Passages 1 & 2, Essays Q1–Q6) of an all-English, all-essay active literature comprehension exam paired directly with the original PDF.",
+      "SCOPE FOR PART 1 ONLY: Passage 1 covers Abstract, Introduction, Research Gap, Core Bet & Experimental/Methodological Design/Controls (Q1–Q3). Passage 2 covers the FIRST half of Results, Primary Quantitative Tables/Figures, Baseline Comparisons & Statistical Rigor (Q4–Q6).",
       schemaRules,
-      "Return ONLY a single valid JSON object with keys: `paperType` ('experimental'|'computational'|'theoretical'|'review'), `abstractOneLiner` (string), `keyTakeaways` (4 crisp strings), `passages` (array of 2 passage objects: number 1 [Q1–Q4] and number 2 [Q5–Q8]).",
+      "Return ONLY a single valid JSON object with keys: `paperType` ('experimental'|'computational'|'theoretical'|'review'), `abstractOneLiner` (string), `keyTakeaways` (4 crisp strings), `passages` (array of 2 passage objects: number 1 [Q1–Q3] and number 2 [Q4–Q6]).",
     ].join("\n\n");
 
     const sys2 = [
-      "You are an expert cross-domain scientific reading educator designing PART 2 (Passages 3 & 4, Questions Q9–Q16) of an all-English IELTS Reading & Constructive-Improvement Exam paired directly with the original PDF.",
-      "SCOPE FOR PART 2 ONLY (do NOT duplicate Intro/Basic Setup from Part 1): Passage 3 covers Core Performance Landscape, Equations/Scaling, Dynamics/Ablations & Parameter-Space Results. Passage 4 covers Discussion, Underlying Physical/Theoretical Mechanisms, Counter-Intuitive Results, Evidence Boundaries, Limitations & Capstone Constructive Improvement Roadmap.",
+      "You are an expert cross-domain scientific reading mentor designing PART 2 (Passages 3 & 4, Essays Q7–Q12) of an all-English, all-essay active literature comprehension exam paired directly with the original PDF.",
+      "SCOPE FOR PART 2 ONLY (do NOT duplicate Intro/Basic Setup from Part 1): Passage 3 covers Core Performance Landscape, Equations/Scaling, Dynamics/Ablations & Parameter-Space Results (Q7–Q9). Passage 4 covers Discussion, Underlying Physical/Theoretical Mechanisms, Counter-Intuitive Results, Limitations & Capstone Constructive Improvement Roadmap (Q10–Q12).",
       schemaRules,
-      "Return ONLY a single valid JSON object with key `passages` (array of 2 passage objects: number 3 [id:'p3', questions Q9–Q12] and number 4 [id:'p4', questions Q13–Q16]).",
+      "Return ONLY a single valid JSON object with key `passages` (array of 2 passage objects: number 3 [id:'p3', questions Q7–Q9] and number 4 [id:'p4', questions Q10–Q12]).",
     ].join("\n\n");
 
     const sharedPaperPrompt = `PAPER METADATA: ${biblio.title} (${biblio.authors}, ${biblio.journal}, ${biblio.year})\n\nFULL PAPER TEXT:\n${text}`;
@@ -1097,7 +1098,7 @@ Zotero.PaperIELTSReader = {
       p.questions = (p.questions || []).map((q) => {
         const num = qCounter++;
         const parsedPage = parseInt(q.pdfPage, 10) || this.parseFirstPageNumber(q.pdfLocation) || parseInt(p.startPage, 10) || 1;
-        return { ...q, id: `Q${num}`, number: num, pdfPage: parsedPage };
+        return { ...q, id: `Q${num}`, number: num, type: "essay", essayKind: q.essayKind || "feynman", pdfPage: parsedPage };
       });
       if (!p.startPage) {
         p.startPage = p.questions[0]?.pdfPage || this.parseFirstPageNumber(p.pdfPages) || 1;
@@ -1205,7 +1206,11 @@ Zotero.PaperIELTSReader = {
 
     const { passage, question } = ctx;
     const rubric = question.gradingRubric || {};
-    const isImprovement = question.essayKind === "improvement";
+    const essayKindLabel = question.essayKind === "improvement"
+      ? "Constructive Improvement Essay"
+      : question.essayKind === "boundary"
+        ? "Evidence Boundary & Precision Essay"
+        : "Feynman Mechanism Essay";
     const cfg = this.getApiConfig();
 
     const systemPrompt = [
@@ -1238,7 +1243,7 @@ Zotero.PaperIELTSReader = {
       evidenceContext,
       "",
       "--- QUESTION ---",
-      `${question.id} (${isImprovement ? "Constructive Improvement Essay" : "Feynman Mechanism Essay"} | ${question.targetLabel} | ${question.pdfLocation})`,
+      `${question.id} (${essayKindLabel} | ${question.targetLabel} | ${question.pdfLocation})`,
       `Prompt: ${question.prompt}`,
       "",
       "--- GROUND-TRUTH RUBRIC ---",

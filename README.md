@@ -21,8 +21,9 @@ Passive PDF skimming creates the illusion of understanding. **Paper IELTS Reader
   2. **Passage 2**: Primary Quantitative Evidence, Controls & Statistical Boundaries
   3. **Passage 3**: Core Performance Landscape, Equations & Scaling
   4. **Passage 4**: Underlying Mechanisms, Paradoxes & Constructive Frontiers
-- **Essay-Forward, Constructive Pedagogy**: Each passage pairs **2 IELTS Objective Anchors** (`MCQ`, `TRUE / FALSE / NOT GIVEN` for evidence boundaries, or `Feature Matching`) with **2 Deep Academic Essays**:
-  - **Feynman Mechanism**: Explain the core logic/mechanism in your own words.
+- **100% Essay-Driven, Constructive Pedagogy (4 Passages × 3 Deep Essays = 12 Essays)**:
+  - **Feynman Mechanism**: Explain the core logic, equation, or experimental mechanism in your own words.
+  - **Evidence Boundary**: Articulate precisely how far the data actually reach—distinguishing proved claims from statistical caveats or untested assumptions.
   - **Constructive Improvement**: Analyze simplifying assumptions or physical/methodological trade-offs and propose actionable next-generation improvements (constructive engineering mindset, not hostile nitpicking).
 - **Live Multi-Provider LLM API Grading & Multi-Turn Follow-up (Zero CORS)**:
   - Runs natively inside Zotero via `Zotero.HTTP.request`—no external backend server required.

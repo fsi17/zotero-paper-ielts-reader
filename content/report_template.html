@@ -208,6 +208,7 @@
     .pill-err { background: #fee2e2; color: #991b1b; }
     .pill-na { background: #e2e8f0; color: #475569; }
     .pill-feynman { background: #ccfbf1; color: #115e59; }
+    .pill-boundary { background: #fef3c7; color: #92400e; }
     .pill-imp { background: #ede9fe; color: #5b21b6; }
 
     /* Essay Card */
@@ -418,13 +419,16 @@
           const fups = SESSION.followUps?.[q.id] || [];
           const rubric = q.gradingRubric || {};
           const isImp = q.essayKind === 'improvement';
+          const isBound = q.essayKind === 'boundary';
+          const kindPillCls = isImp ? 'pill-imp' : isBound ? 'pill-boundary' : 'pill-feynman';
+          const kindPillTxt = isImp ? 'Constructive Improvement' : isBound ? 'Evidence Boundary' : 'Feynman Mechanism';
 
           return `
             <div class="essay-card">
               <div class="essay-head">
                 <div class="essay-head-left">
                   <span>${esc(q.id)}</span>
-                  <span class="pill ${isImp ? 'pill-imp' : 'pill-feynman'}">${isImp ? 'Constructive Improvement' : 'Feynman Mechanism'}</span>
+                  <span class="pill ${kindPillCls}">${kindPillTxt}</span>
                   ${grade ? `<span class="pill ${grade.verdict?.toLowerCase().includes('strong') ? 'pill-ok' : 'pill-na'}">${esc(grade.verdict)}</span>` : ''}
                 </div>
                 <div class="essay-anchor">${esc(q.targetLabel)} · ${esc(q.pdfLocation)}</div>
@@ -489,15 +493,21 @@
         </header>
 
         <section class="kpi-grid">
+          ${objTotal > 0 ? `
           <div class="kpi-card">
             <div class="kpi-label">Objective Calibration</div>
             <div class="kpi-val">${objCorrect} / ${objTotal}</div>
             <div class="kpi-sub">Evidence &amp; Data Anchors</div>
-          </div>
+          </div>` : `
           <div class="kpi-card">
-            <div class="kpi-label">Essays Completed</div>
+            <div class="kpi-label">Essays Drafted</div>
             <div class="kpi-val">${essayAnswered} / ${essayTotal}</div>
-            <div class="kpi-sub">${accScores.length} AI-Evaluated</div>
+            <div class="kpi-sub">All-Essay Critical Reading</div>
+          </div>`}
+          <div class="kpi-card">
+            <div class="kpi-label">${objTotal > 0 ? 'Essays Completed' : 'AI-Evaluated Essays'}</div>
+            <div class="kpi-val">${objTotal > 0 ? `${essayAnswered} / ${essayTotal}` : `${accScores.length} / ${essayTotal}`}</div>
+            <div class="kpi-sub">${objTotal > 0 ? `${accScores.length} AI-Evaluated` : '3-Axis Academic Rubric'}</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Mean AI Scores (/10)</div>
