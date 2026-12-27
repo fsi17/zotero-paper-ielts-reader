@@ -206,7 +206,29 @@
     /* Dual Pane */
     .split-workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
     .pane { height: 100%; overflow-y: auto; padding: 18px 22px 46px; scroll-behavior: smooth; }
-    .pane-left { width: 52%; background: var(--surface); border-right: 1px solid var(--border); }
+    .pane-left-host { width: 54%; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border-right: 1px solid var(--border); position: relative; }
+    .pdf-viewer-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: #2a2a2e; }
+    .pdf-anchor-bar {
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: 12px;
+    }
+    .pdf-anchor-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .pdf-anchor-badge { background: var(--accent); color: #fff; font-family: var(--font-mono); font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; flex-shrink: 0; }
+    .pdf-anchor-quote { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; font-size: 11.5px; }
+    .pdf-anchor-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pdf-loading-banner {
+      position: absolute; inset: 38px 0 0 0; z-index: 10; background: var(--surface); color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 600; padding: 20px; text-align: center;
+    }
+    .pdf-frame { flex: 1; width: 100%; height: 100%; border: none; display: block; background: #2a2a2e; }
+    .pane-left-excerpt { flex: 1; width: 100%; }
+    .passage-guide-box {
+      background: var(--surface); border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+      border-radius: 0 9px 9px 0; padding: 10px 13px; margin-bottom: 14px;
+    }
+    .passage-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .passage-guide-title { font-weight: 800; font-size: 13.5px; color: var(--text); }
+    .passage-guide-note { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0; }
     .splitter { width: 6px; background: var(--bg); cursor: col-resize; flex-shrink: 0; position: relative; }
     .splitter:hover, .splitter.dragging { background: var(--accent); }
     .splitter::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 2px; height: 36px; border-radius: 2px; background: var(--border-strong); }
@@ -433,7 +455,11 @@
         <span class="lens-badge" id="lensBadge">Passage Lens</span>
         <span id="pdfPagesBadge" style="font-family:var(--font-mono);font-size:11px;"></span>
         <span style="color:var(--text-muted);">|</span>
-        <label class="toggle-label">
+        <div id="leftModeSwitch" style="display:inline-flex;gap:3px;">
+          <button class="mini-ctrl active" id="modePdfBtn" title="Read the original unmodified PDF directly on the left">📄 Original PDF</button>
+          <button class="mini-ctrl" id="modeExcerptBtn" title="Read extracted/curated text excerpts (if available)">📝 Excerpt View</button>
+        </div>
+        <label class="toggle-label" id="anchorToggleWrap" style="display:none;">
           <input type="checkbox" id="toggleAnchors" checked />
           Show Inline Evidence Anchors
         </label>
@@ -477,7 +503,27 @@
 
     <!-- Dual Pane Exam View -->
     <main class="split-workspace" id="splitWorkspace" style="display:none;">
-      <section class="pane pane-left" id="leftPane"></section>
+      <section class="pane-left-host" id="leftHost">
+        <div id="pdfViewerWrap" class="pdf-viewer-wrap">
+          <div class="pdf-anchor-bar">
+            <div class="pdf-anchor-info">
+              <span class="pdf-anchor-badge" id="pdfAnchorBadge">Original PDF</span>
+              <span class="pdf-anchor-quote" id="pdfAnchorQuote">Click "Locate in PDF ↗" on any question to jump to its page and highlight the exact evidence phrase.</span>
+            </div>
+            <div class="pdf-anchor-btns">
+              <button class="mini-ctrl" id="pdfFindPrevBtn" title="Previous match">◀</button>
+              <button class="mini-ctrl" id="pdfFindNextBtn" title="Next match">▶</button>
+              <button class="mini-ctrl" id="pdfClearFindBtn" title="Clear highlight">Clear</button>
+              <button class="mini-ctrl" id="openZoteroReaderBtn" title="Open in Zotero Native PDF Reader Tab">Zotero Reader ↗</button>
+            </div>
+          </div>
+          <div id="pdfLoadingBanner" class="pdf-loading-banner">
+            <span class="spinner dark"></span> Loading original PDF from Zotero…
+          </div>
+          <iframe id="pdfFrame" class="pdf-frame" src="about:blank"></iframe>
+        </div>
+        <div class="pane pane-left-excerpt" id="leftPane" style="display:none;"></div>
+      </section>
       <div class="splitter" id="splitter" title="Drag to resize reading panes"></div>
       <section class="pane pane-right" id="rightPane"></section>
     </main>
@@ -612,6 +658,13 @@
       apiSummary: null,
       activePassage: 0,
       activeQuestionId: null,
+      leftMode: "pdf", // "pdf" (original PDF directly!) | "excerpt" (curated text fallback)
+      pdfLoaded: false,
+      pdfLoading: false,
+      pdfWin: null,
+      pdfApp: null,
+      lastFindQuery: "",
+      lastPdfPage: 1,
       filterMode: "all",
       timerRunning: true,
       saveTimer: null,
@@ -711,6 +764,10 @@
       renderApiBadge();
     }
 
+    function hasExcerptContent() {
+      return Boolean(STATE.exam?.passages?.some((p) => (p.paragraphs || []).length > 0));
+    }
+
     function showExamMode() {
       document.getElementById("launcherWrap").style.display = "none";
       document.getElementById("splitWorkspace").style.display = "flex";
@@ -719,11 +776,168 @@
       document.getElementById("openSynthBtn").style.display = "inline-flex";
       document.getElementById("exportPdfBtn").style.display = "inline-flex";
 
+      // Default to Original PDF whenever attached! Fall back to Excerpt View only when no PDF exists.
+      STATE.leftMode = STATE.bundle?.hasPdf ? "pdf" : "excerpt";
+      const hasExcerpts = hasExcerptContent();
+      document.getElementById("leftModeSwitch").style.display = (STATE.bundle?.hasPdf && hasExcerpts) ? "inline-flex" : "none";
+
       const m = STATE.exam.meta || {};
       document.getElementById("paperTitleTop").textContent = m.title || STATE.bundle.itemTitle;
       document.getElementById("paperSubTop").textContent = `${m.firstAuthor || ""} et al. · ${m.journal || ""} (${m.year || ""}) · ${(m.paperType || "").toUpperCase()}`;
       document.getElementById("timerText").textContent = formatTime(STATE.session.timerSeconds || 0);
+
+      applyLeftModeVisibility();
       renderAll();
+
+      if (STATE.leftMode === "pdf") {
+        const p = STATE.exam.passages[STATE.activePassage];
+        const startPg = parseInt(p?.startPage, 10) || parseInt(p?.questions?.[0]?.pdfPage, 10) || parseFirstPageNum(p?.pdfPages) || 1;
+        initEmbeddedPdf(startPg);
+      }
+    }
+
+    function applyLeftModeVisibility() {
+      const isPdf = STATE.leftMode === "pdf" && STATE.bundle?.hasPdf;
+      document.getElementById("pdfViewerWrap").style.display = isPdf ? "flex" : "none";
+      document.getElementById("leftPane").style.display = isPdf ? "none" : "block";
+      document.getElementById("anchorToggleWrap").style.display = isPdf ? "none" : "inline-flex";
+      document.getElementById("modePdfBtn").classList.toggle("active", isPdf);
+      document.getElementById("modeExcerptBtn").classList.toggle("active", !isPdf);
+    }
+
+    async function initEmbeddedPdf(initialPage = 1) {
+      if (STATE.pdfLoaded || STATE.pdfLoading || !STATE.bundle?.hasPdf) return;
+      STATE.pdfLoading = true;
+      const frame = document.getElementById("pdfFrame");
+      const banner = document.getElementById("pdfLoadingBanner");
+      if (banner) {
+        banner.style.display = "flex";
+        banner.innerHTML = `<span class="spinner dark"></span> Loading original PDF from Zotero…`;
+      }
+
+      try {
+        const bytes = await getHost().getPdfBytes(ITEM_ID);
+        await new Promise((resolve) => {
+          let settled = false;
+          const timer = setTimeout(() => { if (!settled) { settled = true; resolve(); } }, 8000);
+          const onReady = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            document.removeEventListener("webviewerloaded", onReady);
+            frame.removeEventListener("load", onReady);
+            resolve();
+          };
+          document.addEventListener("webviewerloaded", onReady);
+          frame.addEventListener("load", onReady);
+          frame.src = "resource://zotero/reader/pdf/web/viewer.html?file=";
+        });
+
+        const pdfWin = frame.contentWindow?.wrappedJSObject || frame.contentWindow;
+        let app = null;
+        for (let i = 0; i < 60; i++) {
+          app = pdfWin?.PDFViewerApplication;
+          if (app && app.initializedPromise) break;
+          await new Promise((r) => setTimeout(r, 80));
+        }
+        if (!app) throw new Error("Built-in PDF.js viewer did not initialize.");
+        await app.initializedPromise;
+
+        const u8 = new pdfWin.Uint8Array(bytes.length);
+        u8.set(bytes);
+        const openOpts = (typeof Components !== "undefined" && Components.utils?.cloneInto)
+          ? Components.utils.cloneInto({ data: u8 }, pdfWin)
+          : { data: u8 };
+        await app.open(openOpts);
+
+        await new Promise((resolve) => {
+          if (app.pagesCount > 0) return resolve();
+          try { app.eventBus.on("pagesinit", () => resolve(), { once: true }); } catch { /* ignore */ }
+          setTimeout(resolve, 1600);
+        });
+
+        STATE.pdfWin = pdfWin;
+        STATE.pdfApp = app;
+        STATE.pdfLoaded = true;
+        if (banner) banner.style.display = "none";
+
+        try { app.pdfViewer.currentScaleValue = "page-width"; } catch { /* ignore */ }
+        if (initialPage && initialPage >= 1) {
+          goToEmbeddedPdfPage(initialPage);
+        }
+      } catch (err) {
+        if (banner) {
+          banner.innerHTML = `<span style="color:var(--danger);">Could not render embedded PDF (${esc(err.message)}). Click "Zotero Reader ↗" above to open in Zotero's native PDF tab.</span>`;
+        }
+      } finally {
+        STATE.pdfLoading = false;
+      }
+    }
+
+    function cleanAnchorForPdfFind(quote) {
+      if (!quote) return "";
+      // Take the longest continuous segment without ellipses so PDF.js matches reliably
+      const segs = String(quote).split(/\.{3,}|…|\[\.{3,}\]/).map((s) => s.trim()).filter(Boolean);
+      const best = segs.sort((a, b) => b.length - a.length)[0] || String(quote);
+      const words = best
+        .replace(/^["'“”‘’]+|["'“”‘’.,;:!?]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .split(" ");
+      return words.slice(0, 7).join(" ");
+    }
+
+    function dispatchPdfFind(type, query, findPrevious = false) {
+      if (!STATE.pdfLoaded || !STATE.pdfApp || !STATE.pdfWin) return;
+      try {
+        const payload = {
+          type,
+          query: query || "",
+          caseSensitive: false,
+          entireWord: false,
+          highlightAll: Boolean(query),
+          findPrevious: Boolean(findPrevious),
+          matchDiacritics: false
+        };
+        const cloned = (typeof Components !== "undefined" && Components.utils?.cloneInto)
+          ? Components.utils.cloneInto(payload, STATE.pdfWin)
+          : payload;
+        STATE.pdfApp.eventBus.dispatch("find", cloned);
+      } catch (e) {
+        console.warn("PDF find dispatch failed:", e);
+      }
+    }
+
+    function goToEmbeddedPdfPage(pageNum) {
+      const pg = parseInt(pageNum, 10);
+      if (!pg || pg < 1) return;
+      STATE.lastPdfPage = pg;
+      if (!STATE.pdfLoaded || !STATE.pdfApp) return;
+      try {
+        const clamped = STATE.pdfApp.pagesCount ? Math.min(pg, STATE.pdfApp.pagesCount) : pg;
+        STATE.pdfApp.page = clamped;
+      } catch (e) {
+        console.warn("PDF page jump failed:", e);
+      }
+    }
+
+    function locateQuestionInPdf(q) {
+      const pg = parseInt(q.pdfPage, 10) || parseFirstPageNum(q.pdfLocation) || parseInt(STATE.exam.passages[STATE.activePassage]?.startPage, 10) || 1;
+      const badge = document.getElementById("pdfAnchorBadge");
+      const quoteEl = document.getElementById("pdfAnchorQuote");
+      if (badge) badge.textContent = `${q.id} · PDF p. ${pg}`;
+      if (quoteEl) quoteEl.textContent = q.anchorQuote ? `"${q.anchorQuote}" (${q.targetLabel || q.pdfLocation})` : (q.targetLabel || q.pdfLocation || "");
+
+      goToEmbeddedPdfPage(pg);
+      const query = cleanAnchorForPdfFind(q.anchorQuote || "");
+      STATE.lastFindQuery = query;
+      if (query && query.length >= 8) {
+        setTimeout(() => {
+          dispatchPdfFind("", query, false);
+          // Re-assert target page if PDF.js jumped to a duplicate occurrence elsewhere
+          setTimeout(() => goToEmbeddedPdfPage(pg), 180);
+        }, 60);
+      }
     }
 
     function renderPassageTabs() {
@@ -774,7 +988,27 @@
       document.getElementById("lensBadge").textContent = `P${p.number} · ${p.lensTag || ""}`;
       document.getElementById("pdfPagesBadge").textContent = p.pdfPages || "";
 
+      if (STATE.leftMode === "pdf" && STATE.bundle?.hasPdf) {
+        const startPg = parseInt(p.startPage, 10) || parseInt(p.questions?.[0]?.pdfPage, 10) || parseFirstPageNum(p.pdfPages) || 1;
+        const badge = document.getElementById("pdfAnchorBadge");
+        const quoteEl = document.getElementById("pdfAnchorQuote");
+        if (badge) badge.textContent = `Passage ${p.number} · PDF p. ${startPg}`;
+        if (quoteEl) quoteEl.textContent = `${p.title} (${p.pdfPages || "PDF p. " + startPg}) — Click "Locate in PDF ↗" on any question to jump & highlight.`;
+        if (STATE.pdfLoaded) goToEmbeddedPdfPage(startPg);
+        return;
+      }
+
       const leftPane = document.getElementById("leftPane");
+      if (!(p.paragraphs || []).length) {
+        leftPane.innerHTML = `
+          <div class="passage-header">
+            <div class="passage-kicker"><span>PASSAGE ${p.number} · ${esc(p.lensTag || "")}</span><span>${esc(p.pdfPages || "")}</span></div>
+            <h1 class="passage-title">${esc(p.title)}</h1>
+            <p class="passage-intro-note">${esc(p.introNote || "Read the original PDF directly in Original PDF mode.")}</p>
+          </div>
+        `;
+        return;
+      }
       const visualsByAfterPara = {};
       const trailingVisuals = [];
       (p.visuals || []).forEach((v) => {
@@ -884,7 +1118,19 @@
         STATE.filterMode === "obj" ? q.type !== "essay" : STATE.filterMode === "essay" ? q.type === "essay" : true
       );
 
+      const startPg = parseInt(p.startPage, 10) || parseInt(p.questions?.[0]?.pdfPage, 10) || parseFirstPageNum(p.pdfPages) || 1;
+      const guideBox = (STATE.leftMode === "pdf" && STATE.bundle?.hasPdf) ? `
+        <div class="passage-guide-box">
+          <div class="passage-guide-head">
+            <span class="passage-guide-title">Passage ${p.number}: ${esc(p.title)}</span>
+            <button class="locate-btn" id="jumpPassageStartBtn" data-start-pg="${startPg}">Jump PDF to p. ${startPg} ↗</button>
+          </div>
+          ${p.introNote ? `<p class="passage-guide-note">${esc(p.introNote)}</p>` : ""}
+        </div>
+      ` : "";
+
       rightPane.innerHTML = `
+        ${guideBox}
         <div class="questions-toolbar">
           <h2 class="questions-heading">Questions ${qFirst}–${qLast}</h2>
           <div class="filter-pills">
@@ -896,6 +1142,10 @@
         </div>
         ${filtered.map(renderQuestionCard).join("")}
       `;
+
+      document.getElementById("jumpPassageStartBtn")?.addEventListener("click", (e) => {
+        goToEmbeddedPdfPage(parseInt(e.currentTarget.dataset.startPg, 10) || 1);
+      });
 
       rightPane.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => { STATE.filterMode = b.dataset.filter; renderRightPane(); }));
       document.getElementById("checkAllObjBtn")?.addEventListener("click", () => {
@@ -913,7 +1163,10 @@
       const typeLabel = isEssay
         ? (q.essayKind === "improvement" ? "Essay · Constructive Improvement" : "Essay · Feynman Mechanism")
         : (q.type === "tfng" ? "True / False / Not Given" : q.type === "matching" ? "Feature Matching" : "Multiple Choice");
-      const pg = parseFirstPageNum(q.pdfLocation);
+      const pg = parseInt(q.pdfPage, 10) || parseFirstPageNum(q.pdfLocation);
+      const locateBtnLabel = (STATE.leftMode === "pdf" && STATE.bundle?.hasPdf)
+        ? `Locate in PDF${pg ? " (p. " + pg + ")" : ""} ↗`
+        : "Locate in Passage ↗";
 
       let bodyHtml = "";
       if (q.type === "mcq") bodyHtml = renderMcqBody(q);
@@ -930,7 +1183,7 @@
               <span class="q-target-chip" data-jump-pdf="${pg || ""}" title="${pg && STATE.bundle.hasPdf ? "Click to open Zotero PDF Page " + pg : ""}">📍 ${esc(q.targetLabel)} · ${esc(q.pdfLocation)}</span>
             </div>
             <div class="q-loc-right">
-              <button class="locate-btn" data-locate-q="${esc(q.id)}" data-para="${esc(q.anchorParagraph || "")}" data-vis="${esc(q.anchorVisual || "")}">Locate in Passage ↗</button>
+              <button class="locate-btn" data-locate-q="${esc(q.id)}" data-para="${esc(q.anchorParagraph || "")}" data-vis="${esc(q.anchorVisual || "")}">${locateBtnLabel}</button>
               <button class="flag-btn ${flagged ? "flagged" : ""}" data-flag-q="${esc(q.id)}">${flagged ? "⚑ Flagged" : "⚐ Flag"}</button>
             </div>
           </div>
@@ -1156,6 +1409,12 @@
     }
 
     function locateInLeftPane(qid, paraLabel, visualId) {
+      if (STATE.leftMode === "pdf" && STATE.bundle?.hasPdf) {
+        const p = STATE.exam.passages[STATE.activePassage];
+        const q = p?.questions?.find((x) => x.id === qid);
+        if (q) locateQuestionInPdf(q);
+        return;
+      }
       document.querySelectorAll(".ev-active").forEach((el) => el.classList.remove("ev-active"));
       document.querySelectorAll(".para-flash").forEach((el) => el.classList.remove("para-flash"));
       const marks = [...document.querySelectorAll("#leftPane mark.ev")].filter((m) => (m.dataset.q || "").split(",").map((s) => s.trim()).includes(qid));
@@ -1313,13 +1572,60 @@
     }));
     document.addEventListener("mousedown", (e) => { if (!e.target.closest("#hlPopover")) document.getElementById("hlPopover").style.display = "none"; });
 
-    // Splitter
+    // Splitter (resizes leftHost smoothly; pointer-events disabled on iframe while dragging!)
     const splitter = document.getElementById("splitter");
-    const leftPaneEl = document.getElementById("leftPane");
+    const leftHostEl = document.getElementById("leftHost");
+    const pdfFrameEl = document.getElementById("pdfFrame");
     let dragging = false;
-    splitter.addEventListener("mousedown", () => { dragging = true; splitter.classList.add("dragging"); document.body.style.userSelect = "none"; });
-    window.addEventListener("mousemove", (e) => { if (dragging) leftPaneEl.style.width = `${Math.max(28, Math.min(72, (e.clientX / window.innerWidth) * 100))}%`; });
-    window.addEventListener("mouseup", () => { if (dragging) { dragging = false; splitter.classList.remove("dragging"); document.body.style.userSelect = ""; } });
+    splitter.addEventListener("mousedown", () => {
+      dragging = true;
+      splitter.classList.add("dragging");
+      document.body.style.userSelect = "none";
+      if (pdfFrameEl) pdfFrameEl.style.pointerEvents = "none";
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (dragging) leftHostEl.style.width = `${Math.max(28, Math.min(72, (e.clientX / window.innerWidth) * 100))}%`;
+    });
+    window.addEventListener("mouseup", () => {
+      if (dragging) {
+        dragging = false;
+        splitter.classList.remove("dragging");
+        document.body.style.userSelect = "";
+        if (pdfFrameEl) pdfFrameEl.style.pointerEvents = "";
+      }
+    });
+
+    // Left mode toggle & PDF anchor controls
+    document.getElementById("modePdfBtn").addEventListener("click", () => {
+      if (!STATE.bundle?.hasPdf) return;
+      STATE.leftMode = "pdf";
+      applyLeftModeVisibility();
+      renderLeftPane();
+      renderRightPane();
+      if (!STATE.pdfLoaded) {
+        const p = STATE.exam.passages[STATE.activePassage];
+        initEmbeddedPdf(parseInt(p?.startPage, 10) || 1);
+      }
+    });
+    document.getElementById("modeExcerptBtn").addEventListener("click", () => {
+      STATE.leftMode = "excerpt";
+      applyLeftModeVisibility();
+      renderLeftPane();
+      renderRightPane();
+    });
+    document.getElementById("pdfFindPrevBtn").addEventListener("click", () => {
+      if (STATE.lastFindQuery) dispatchPdfFind("again", STATE.lastFindQuery, true);
+    });
+    document.getElementById("pdfFindNextBtn").addEventListener("click", () => {
+      if (STATE.lastFindQuery) dispatchPdfFind("again", STATE.lastFindQuery, false);
+    });
+    document.getElementById("pdfClearFindBtn").addEventListener("click", () => {
+      STATE.lastFindQuery = "";
+      dispatchPdfFind("", "", false);
+    });
+    document.getElementById("openZoteroReaderBtn").addEventListener("click", () => {
+      getHost().jumpToPdfPage(ITEM_ID, STATE.lastPdfPage || 1).catch((e) => showToast(e.message, "err"));
+    });
 
     // Bind static buttons
     document.getElementById("toggleAnchors").addEventListener("change", (e) => document.body.classList.toggle("hide-anchors", !e.target.checked));

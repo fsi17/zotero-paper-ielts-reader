@@ -14,8 +14,8 @@
 
 Passive PDF skimming creates the illusion of understanding. **Paper IELTS Reader** transforms any paper in your Zotero library (across any discipline: experimental, computational/algorithmic, theoretical, or review) into a structured **4-Passage, 16-Question Academic English Reading Exam** inside a native Zotero tab:
 
-- **IELTS Computer-Delivered Dual-Pane UI**: Resizable split screen with authentic English passages on the left (yellow/green/pink text highlighting, adjustable font size, Light / Warm Paper / Dark themes, reading timer) and questions on the right, plus the classic bottom question navigator bar.
-- **Zero-Friction Source Anchoring**: Never waste time hunting through 15 pages to match a question to the text. Every paragraph is labeled `[A]`–`[D]` with exact `PDF p. X` coordinates and clickable `[Q# →]` badges; every question has a **`Locate in Passage ↗`** button that scrolls and flashes the exact evidence clause—and clicking `PDF p. X ↗` jumps directly to that page in Zotero's built-in PDF reader.
+- **Original PDF Directly on the Left (No Re-Typesetting!)**: Resizable dual-pane IELTS Computer-Delivered workspace embedding Zotero's built-in PDF.js viewer directly on the left—preserving every original figure, table, micrograph, equation, and page layout verbatim—paired with questions on the right and the classic bottom IELTS navigator bar.
+- **Zero-Friction Click-to-Jump & Auto-Highlight on the Real PDF**: Every question carries its exact PDF page and section badge (`📍 p. 4 · Results (Fig. 3)`). Clicking **`Locate in PDF (p. 4) ↗`** (or any bottom question pill) instantly flips the left PDF to that exact page and highlights the verbatim anchor phrase right on the PDF—plus a toggleable **Excerpt View** when importing curated `exam_data.json` packs.
 - **Universal 4-Passage Epistemic Framework** (discipline-agnostic):
   1. **Passage 1**: Framing, Research Gap & Load-Bearing Design
   2. **Passage 2**: Primary Quantitative Evidence, Controls & Statistical Boundaries
@@ -27,8 +27,8 @@ Passive PDF skimming creates the illusion of understanding. **Paper IELTS Reader
 - **Live Multi-Provider LLM API Grading & Multi-Turn Follow-up (Zero CORS)**:
   - Runs natively inside Zotero via `Zotero.HTTP.request`—no external backend server required.
   - Supports **Alibaba DashScope (Qwen3.7-Plus / Qwen3.8-Flash / Qwen4-Max)**, **DeepSeek**, **OpenAI**, **Google Gemini**, **Anthropic Claude**, **SiliconFlow**, **OpenRouter**, **Ollama**, and any OpenAI-compatible endpoint.
-  - Built-in **Fast Mode** (`enable_thinking: false` for thinking-by-default models), **parallel 2-half exam generation**, and **automatic References trimming** for ~15–30 s exam generation.
-  - Grades essays in crisp **Academic English** across **Accuracy / Mechanistic Depth / Constructive Insight (0–10)**, provides an **Academic English Upgrade** polishing your own argument, and supports unlimited **multi-turn follow-up discussion** under every question.
+  - Built-in **Fast Mode** (`enable_thinking: false` for thinking-by-default models), **PDF-first lightweight generation** (no re-typesetting overhead, ~65% fewer output tokens!), **parallel 2-half exam generation**, and **automatic References trimming** for ~10–20 s exam generation.
+  - Grades essays strictly against the **exact original PDF pages** around each question in crisp **Academic English** across **Accuracy / Mechanistic Depth / Constructive Insight (0–10)**, provides an **Academic English Upgrade** polishing your own argument, and supports unlimited **multi-turn follow-up discussion** under every question.
 - **One-Click Native Zotero A4 PDF Report Attachment**:
   - Generates a publication-grade **A4 Academic English Reading & Improvement Report PDF** (Executive Summary, Mastery Scorecard, Consolidated Improvement Roadmap, objective calibration table, your essays, AI feedback, and follow-up highlights) via local headless Edge/Chrome and **automatically attaches it as a child PDF under the Zotero item** using Zotero's official `Zotero.Attachments.importFromFile` API (never touches `zotero.sqlite` directly).
   - Also supports one-click **Save Zotero Child Note** and importing externally crafted `exam_data.json` packages.

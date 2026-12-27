@@ -12,7 +12,7 @@
 
 Zotero.PaperIELTSReader = {
   id: "paper-ielts-reader@fsi17.github.io",
-  version: "1.0.3",
+  version: "1.1.0",
   rootURI: null,
   prefPaneID: null,
   paneID: null,
@@ -342,6 +342,45 @@ Zotero.PaperIELTSReader = {
     } catch {
       return this.defaultSessionState();
     }
+  },
+
+  async loadItemPdfText(parentItem) {
+    const dir = this.getItemStorageDir(parentItem);
+    const txtPath = PathUtils.join(dir, "pdf_text.txt");
+    if (await IOUtils.exists(txtPath)) {
+      try {
+        return await IOUtils.readUTF8(txtPath);
+      } catch { /* ignore */ }
+    }
+    // Extract on demand if PDF is attached
+    const ctx = this.resolvePaperContext(parentItem);
+    if (ctx && ctx.pdfAtt) {
+      try {
+        const { text } = await this.extractPdfText(ctx.pdfAtt);
+        await this.saveItemPdfText(parentItem, text);
+        return text;
+      } catch { /* ignore */ }
+    }
+    return "";
+  },
+
+  async saveItemPdfText(parentItem, text) {
+    const dir = this.getItemStorageDir(parentItem);
+    await IOUtils.makeDirectory(dir, { createAncestors: true, ignoreExisting: true });
+    await IOUtils.writeUTF8(PathUtils.join(dir, "pdf_text.txt"), String(text || ""));
+  },
+
+  async getPdfBytes(itemID) {
+    const parent = Zotero.Items.get(Number(itemID));
+    const ctx = this.resolvePaperContext(parent);
+    if (!ctx || !ctx.pdfAtt) {
+      throw new Error("No PDF attachment found for this item.");
+    }
+    const pdfPath = await ctx.pdfAtt.getFilePathAsync();
+    if (!pdfPath || !(await IOUtils.exists(pdfPath))) {
+      throw new Error("PDF attachment file is missing on disk.");
+    }
+    return await IOUtils.read(pdfPath); // Returns Uint8Array
   },
 
   async saveItemSession(parentItem, sessionObj) {
@@ -978,38 +1017,40 @@ Zotero.PaperIELTSReader = {
       throw new Error("This Zotero item has no PDF attachment to generate an exam from.");
     }
 
-    onProgress?.("Stage 1/3 — Extracting full text & page markers from Zotero PDF…");
+    onProgress?.("Stage 1/2 — Extracting full text & page markers from Zotero PDF…");
     const { text, totalPages } = await this.extractPdfText(ctx.pdfAtt);
+    await this.saveItemPdfText(ctx.parent, text);
     const biblio = this.extractBiblioMeta(ctx.parent, totalPages);
 
     const schemaRules = [
-      "STRICT GROUNDING & DESIGN RULES:",
-      "1. Output 100% crisp Academic English ONLY. Never invent numbers, p-values, equations, or claims absent from the paper text.",
-      "2. Every passage must contain 3–4 rich, authentic English paragraphs labeled 'A', 'B', 'C', 'D' adapted faithfully from the paper with exact `pdfLocation` (e.g., 'PDF p. 3 · Results'), `linkedQuestions` (e.g., ['Q1','Q3']), and inline `<mark class='ev' data-q='Q1'>exact evidence clause</mark>` spans inside `html`.",
-      "3. Optionally include 1 compact `visuals` item per passage (an HTML `<table class='sci-table'>...</table>` summarizing key quantitative results/baselines, OR an `<div class='eq-grid'>...</div>` equation/parameter summary card faithfully extracted from the paper).",
-      "4. Each passage MUST have EXACTLY 4 questions: 2 IELTS Objectives (choose from 'mcq', 'tfng', 'matching') + 2 Deep Academic Essays (1 `essayKind: 'feynman'` explaining core logic/mechanism in the reader's own words + 1 `essayKind: 'improvement'` analyzing constructive avenues for improvement—NEVER hostile nitpicking!).",
-      "5. Every question MUST include exact `targetLabel` (e.g. 'Para [B] & Table 1'), `pdfLocation` (e.g. 'PDF pp. 3–4'), `anchorParagraph` ('A'/'B'/'C'/'D'), and `anchorQuote` (verbatim short quote).",
-      "6. For `mcq`: `options: [{key:'A',text:'...'},{key:'B',...},{key:'C',...},{key:'D',...}]`, `correctAnswer: 'B'`, `explanation`.",
-      "7. For `tfng`: `correctAnswer: 'TRUE' | 'FALSE' | 'NOT GIVEN'`, `explanation`. Use TFNG to sharpen evidence boundaries!",
-      "8. For `matching`: `matchingPool: [{key:'A',text:'...'}, ...]`, `matchingItems: [{id:'m1',label:'...',answer:'B'}, ...]`, `explanation`.",
-      "9. For `essay`: include `essayKind` ('feynman' or 'improvement'), `structuralHints` (2-3 strings), and `gradingRubric: { corePoints: [...], constructiveAngles: [...], commonPitfalls: [...], referenceSynthesis: '...' }`.",
+      "PDF-FIRST EXAM DESIGN RULES (THE READER VIEWS THE REAL ORIGINAL PDF ON THE LEFT — DO NOT REWRITE OR RE-TYPESET PASSAGE TEXT!):",
+      "1. Output 100% crisp Academic English ONLY. Never invent numbers, p-values, equations, figures, or claims absent from the PDF text.",
+      "2. Set `paragraphs: []` and `visuals: []` on every passage (the original PDF is displayed directly on the left pane with all authentic figures, tables, and equations!). Instead provide `pdfPages` (e.g. 'PDF pp. 1–3'), `startPage` (integer first page of this section), and a crisp 1–2 sentence `introNote` guiding what to look for in the PDF.",
+      "3. Each passage MUST have EXACTLY 4 questions: 2 IELTS Objectives (choose from 'mcq', 'tfng', 'matching') + 2 Deep Academic Essays (1 `essayKind: 'feynman'` explaining core logic/mechanism in the reader's own words + 1 `essayKind: 'improvement'` analyzing constructive avenues for improvement—NEVER hostile nitpicking!).",
+      "4. ZERO-FRICTION PDF ANCHORING (CRITICAL): Every question MUST include:",
+      "   - `pdfPage`: exact integer page number (1-indexed) from the `=== [PDF Page N] ===` markers where the answer/evidence lives.",
+      "   - `targetLabel`: short pinpointed location, e.g. 'p. 3 · Results (Fig. 2)' or 'p. 7 · Discussion'.",
+      "   - `pdfLocation`: e.g. 'PDF p. 3 · Results · Fig. 2'.",
+      "   - `anchorQuote`: a SHORT, CONTINUOUS 5–9 word phrase copied VERBATIM from that exact PDF page (NO ellipses '...', NO line-break hyphens, NO brackets) so the embedded PDF viewer can search and highlight it directly on the page!",
+      "5. For `mcq`: `options: [{key:'A',text:'...'},{key:'B',...},{key:'C',...},{key:'D',...}]`, `correctAnswer: 'B'`, `explanation`.",
+      "6. For `tfng`: `correctAnswer: 'TRUE' | 'FALSE' | 'NOT GIVEN'`, `explanation`. Use TFNG to sharpen evidence boundaries!",
+      "7. For `matching`: `matchingPool: [{key:'A',text:'...'}, ...]`, `matchingItems: [{id:'m1',label:'...',answer:'B'}, ...]`, `explanation`.",
+      "8. For `essay`: include `essayKind` ('feynman' or 'improvement'), `structuralHints` (2–3 strings), and `gradingRubric: { corePoints: [...], constructiveAngles: [...], commonPitfalls: [...], referenceSynthesis: '...' }`.",
     ].join("\n");
 
-    onProgress?.(`Stage 1/2 — Extracted ${text.length.toLocaleString()} chars (${totalPages || "?"} pages). Generating Passages 1–4 in parallel via ${this.getApiConfig().model}…`);
+    onProgress?.(`Stage 1/2 — Extracted ${text.length.toLocaleString()} chars (${totalPages || "?"} pages). Generating 16 PDF-anchored questions in parallel via ${this.getApiConfig().model}…`);
 
     const sys1 = [
-      "You are an expert cross-domain scientific reading educator designing PART 1 (Meta + Passages 1 & 2, Questions Q1–Q8) of an all-English IELTS Computer-Delivered Academic Reading Exam.",
+      "You are an expert cross-domain scientific reading educator designing PART 1 (Meta + Passages 1 & 2, Questions Q1–Q8) of an all-English IELTS Reading & Constructive-Improvement Exam paired directly with the original PDF.",
       "SCOPE FOR PART 1 ONLY: Passage 1 covers Abstract, Introduction, Research Gap, Core Bet & Experimental/Methodological Design/Controls. Passage 2 covers the FIRST half of Results, Primary Quantitative Tables/Figures, Baseline Comparisons & Statistical Rigor.",
       schemaRules,
-      "Keep each paragraph concise yet authentic (100–160 words) so generation stays crisp and fast.",
       "Return ONLY a single valid JSON object with keys: `paperType` ('experimental'|'computational'|'theoretical'|'review'), `abstractOneLiner` (string), `keyTakeaways` (4 crisp strings), `passages` (array of 2 passage objects: number 1 [Q1–Q4] and number 2 [Q5–Q8]).",
     ].join("\n\n");
 
     const sys2 = [
-      "You are an expert cross-domain scientific reading educator designing PART 2 (Passages 3 & 4, Questions Q9–Q16) of an all-English IELTS Computer-Delivered Academic Reading Exam.",
+      "You are an expert cross-domain scientific reading educator designing PART 2 (Passages 3 & 4, Questions Q9–Q16) of an all-English IELTS Reading & Constructive-Improvement Exam paired directly with the original PDF.",
       "SCOPE FOR PART 2 ONLY (do NOT duplicate Intro/Basic Setup from Part 1): Passage 3 covers Core Performance Landscape, Equations/Scaling, Dynamics/Ablations & Parameter-Space Results. Passage 4 covers Discussion, Underlying Physical/Theoretical Mechanisms, Counter-Intuitive Results, Evidence Boundaries, Limitations & Capstone Constructive Improvement Roadmap.",
       schemaRules,
-      "Keep each paragraph concise yet authentic (100–160 words) so generation stays crisp and fast.",
       "Return ONLY a single valid JSON object with key `passages` (array of 2 passage objects: number 3 [id:'p3', questions Q9–Q12] and number 4 [id:'p4', questions Q13–Q16]).",
     ].join("\n\n");
 
@@ -1026,13 +1067,13 @@ Zotero.PaperIELTSReader = {
         systemPrompt: sys1,
         messages: [{ role: "user", content: sharedPaperPrompt }],
         jsonMode: true,
-        maxTokens: 7000,
+        maxTokens: 4500,
       }).then((r) => { bump("Passages 1–2"); return r; }),
       this.callLLM({
         systemPrompt: sys2,
         messages: [{ role: "user", content: sharedPaperPrompt }],
         jsonMode: true,
-        maxTokens: 7000,
+        maxTokens: 4500,
       }).then((r) => { bump("Passages 3–4"); return r; }),
     ]);
 
@@ -1051,18 +1092,23 @@ Zotero.PaperIELTSReader = {
     allPassages.forEach((p, pIdx) => {
       p.id = `p${pIdx + 1}`;
       p.number = pIdx + 1;
-      p.paragraphs = p.paragraphs || [];
-      p.visuals = p.visuals || [];
+      p.paragraphs = Array.isArray(p.paragraphs) ? p.paragraphs : [];
+      p.visuals = Array.isArray(p.visuals) ? p.visuals : [];
       p.questions = (p.questions || []).map((q) => {
         const num = qCounter++;
-        return { ...q, id: `Q${num}`, number: num };
+        const parsedPage = parseInt(q.pdfPage, 10) || this.parseFirstPageNumber(q.pdfLocation) || parseInt(p.startPage, 10) || 1;
+        return { ...q, id: `Q${num}`, number: num, pdfPage: parsedPage };
       });
+      if (!p.startPage) {
+        p.startPage = p.questions[0]?.pdfPage || this.parseFirstPageNumber(p.pdfPages) || 1;
+      }
     });
 
     const examObj = {
       meta: {
         ...biblio,
         paperType: part1.paperType || "experimental",
+        examMode: "pdf-first",
         estimatedMinutes: 35,
         abstractOneLiner: part1.abstractOneLiner || "",
         keyTakeaways: Array.isArray(part1.keyTakeaways) ? part1.keyTakeaways : [],
@@ -1073,6 +1119,48 @@ Zotero.PaperIELTSReader = {
     await this.saveItemExam(ctx.parent, examObj);
     await this.saveItemSession(ctx.parent, this.defaultSessionState());
     return examObj;
+  },
+
+  parseFirstPageNumber(str) {
+    const m = String(str || "").match(/pp?\.?\s*(\d+)/i);
+    return m ? parseInt(m[1], 10) : null;
+  },
+
+  extractRelevantPdfPages(fullPdfText, targetPage, maxChars = 22000) {
+    if (!fullPdfText) return "";
+    const parts = fullPdfText.split(/===\s*\[PDF Page (\d+)\]\s*===/i);
+    if (parts.length < 3) {
+      return fullPdfText.slice(0, maxChars);
+    }
+    const pageMap = new Map();
+    for (let i = 1; i < parts.length; i += 2) {
+      const pg = parseInt(parts[i], 10);
+      const body = (parts[i + 1] || "").trim();
+      if (Number.isFinite(pg) && body) pageMap.set(pg, body);
+    }
+    const want = new Set([1]); // Always include page 1 (Abstract/Title) for global context
+    const tp = parseInt(targetPage, 10);
+    if (Number.isFinite(tp) && tp >= 1) {
+      want.add(Math.max(1, tp - 1));
+      want.add(tp);
+      want.add(tp + 1);
+    } else {
+      for (const k of [...pageMap.keys()].slice(0, 4)) want.add(k);
+    }
+    const ordered = [...want].sort((a, b) => a - b).filter((pg) => pageMap.has(pg));
+    const joined = ordered.map((pg) => `=== [PDF Page ${pg}] ===\n${pageMap.get(pg)}`).join("\n\n");
+    return joined.slice(0, maxChars);
+  },
+
+  async buildEvidenceContext(parentItem, passage, question) {
+    const passageText = this.buildPassageContextText(passage);
+    if (passageText && passageText.length > 200) {
+      return passageText;
+    }
+    const fullPdf = await this.loadItemPdfText(parentItem);
+    const tp = parseInt(question?.pdfPage, 10) || this.parseFirstPageNumber(question?.pdfLocation) || parseInt(passage?.startPage, 10) || 1;
+    const excerpt = this.extractRelevantPdfPages(fullPdf, tp);
+    return excerpt || "(Original PDF text unavailable; evaluate strictly against the rubric.)";
   },
 
   // ----------------------------- Grading, Follow-up & Synthesis (100% Academic English) -----------------------------
@@ -1140,12 +1228,14 @@ Zotero.PaperIELTSReader = {
       "}",
     ].join("\n");
 
+    const evidenceContext = await this.buildEvidenceContext(parent, passage, question);
+
     const userPrompt = [
       `PAPER: ${exam.meta.title} (${exam.meta.authors}, ${exam.meta.journal} ${exam.meta.year})`,
       `PASSAGE ${passage.number}: ${passage.title} (${passage.pdfPages})`,
       "",
-      "--- VERBATIM PASSAGE CONTEXT ---",
-      this.buildPassageContextText(passage),
+      "--- VERBATIM ORIGINAL PAPER CONTEXT ---",
+      evidenceContext,
       "",
       "--- QUESTION ---",
       `${question.id} (${isImprovement ? "Constructive Improvement Essay" : "Feynman Mechanism Essay"} | ${question.targetLabel} | ${question.pdfLocation})`,
@@ -1224,11 +1314,12 @@ Zotero.PaperIELTSReader = {
       "Keep replies focused and well-structured (120–260 words unless asked for more).",
     ].join("\n");
 
+    const evidenceContext = await this.buildEvidenceContext(parent, passage, question);
     const contextIntro = [
       `PAPER: ${exam.meta.title} (${exam.meta.journal} ${exam.meta.year})`,
       `PASSAGE ${passage.number}: ${passage.title} (${passage.pdfPages})`,
       "",
-      this.buildPassageContextText(passage),
+      evidenceContext,
       "",
       `QUESTION ${question.id} (${question.targetLabel} | ${question.pdfLocation}): ${question.prompt}`,
       question.explanation ? `OBJECTIVE EXPLANATION: ${question.explanation}` : "",
