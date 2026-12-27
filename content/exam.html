@@ -207,20 +207,47 @@
     .split-workspace { flex: 1; min-height: 0; display: flex; overflow: hidden; }
     .pane { height: 100%; overflow-y: auto; padding: 18px 22px 46px; scroll-behavior: smooth; }
     .pane-left-host { width: 54%; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border-right: 1px solid var(--border); position: relative; }
-    .pdf-viewer-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: #2a2a2e; }
+    .pdf-viewer-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: #2d3138; }
     .pdf-anchor-bar {
-      background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: 12px;
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: 12px; flex-wrap: wrap;
     }
-    .pdf-anchor-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .pdf-anchor-info { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 200px; }
     .pdf-anchor-badge { background: var(--accent); color: #fff; font-family: var(--font-mono); font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 5px; white-space: nowrap; flex-shrink: 0; }
     .pdf-anchor-quote { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; font-size: 11.5px; }
-    .pdf-anchor-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pdf-anchor-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: wrap; }
+    .pdf-page-input { width: 42px; padding: 2px 4px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-alt); color: var(--text); font-family: var(--font-mono); font-size: 11px; text-align: center; }
     .pdf-loading-banner {
-      position: absolute; inset: 38px 0 0 0; z-index: 10; background: var(--surface); color: var(--text-secondary);
+      position: absolute; inset: 40px 0 0 0; z-index: 10; background: var(--surface); color: var(--text-secondary);
       display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 600; padding: 20px; text-align: center;
     }
-    .pdf-frame { flex: 1; width: 100%; height: 100%; border: none; display: block; background: #2a2a2e; }
+    .pdf-scroll-area {
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; padding: 14px 12px 36px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px; background: #3a3f47;
+    }
+    .pdf-page-shell {
+      position: relative; background: #ffffff; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      border-radius: 2px; overflow: hidden; flex-shrink: 0;
+    }
+    .pdf-page-label {
+      position: absolute; top: 6px; right: 8px; z-index: 4; background: rgba(15, 23, 42, 0.72); color: #f8fafc;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; pointer-events: none;
+    }
+    .pdf-page-canvas { display: block; }
+    .pdf-text-layer {
+      position: absolute; inset: 0; overflow: hidden; line-height: 1; text-size-adjust: none;
+      opacity: 1; transform-origin: 0 0; z-index: 2; user-select: text;
+    }
+    .pdf-text-layer span, .pdf-text-layer br {
+      color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%;
+    }
+    .pdf-text-layer ::selection { background: rgba(37, 99, 235, 0.32); }
+    .pdf-text-layer span.pdf-ev-hl {
+      background: rgba(250, 204, 21, 0.58) !important;
+      border-bottom: 2px solid #d97706;
+      border-radius: 2px;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+    }
     .pane-left-excerpt { flex: 1; width: 100%; }
     .passage-guide-box {
       background: var(--surface); border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
@@ -327,10 +354,20 @@
     .match-pool { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 10px; font-size: 12px; }
     .match-pool-title { font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
     .match-pool-item { margin-bottom: 4px; line-height: 1.44; }
-    .match-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; background: var(--surface); }
+    .match-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 7px; background: var(--surface); }
     .match-row.opt-correct { border-color: var(--success); background: var(--success-soft); }
     .match-row.opt-wrong { border-color: var(--danger); background: var(--danger-soft); }
-    .match-select { padding: 4px 7px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; min-width: 110px; }
+    .match-label { flex: 1 1 200px; font-weight: 600; line-height: 1.45; font-size: 13px; }
+    .match-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex-shrink: 0; }
+    .match-pill {
+      min-width: 30px; height: 28px; padding: 0 8px; border-radius: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .match-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .match-pill.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .match-pill.opt-correct { background: var(--success); border-color: var(--success); color: #fff; }
+    .match-pill.opt-wrong { background: var(--danger); border-color: var(--danger); color: #fff; }
 
     .essay-textarea { width: 100%; min-height: 120px; padding: 11px 13px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface-alt); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.58; resize: vertical; outline: none; }
     .essay-textarea:focus { border-color: var(--accent); background: var(--surface); }
@@ -511,8 +548,13 @@
               <span class="pdf-anchor-quote" id="pdfAnchorQuote">Click "Locate in PDF ↗" on any question to jump to its page and highlight the exact evidence phrase.</span>
             </div>
             <div class="pdf-anchor-btns">
-              <button class="mini-ctrl" id="pdfFindPrevBtn" title="Previous match">◀</button>
-              <button class="mini-ctrl" id="pdfFindNextBtn" title="Next match">▶</button>
+              <button class="mini-ctrl" id="pdfPrevPageBtn" title="Previous PDF page">◀</button>
+              <input class="pdf-page-input" id="pdfPageInput" value="1" title="Jump to page number" />
+              <span id="pdfTotalPagesSpan" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">/ —</span>
+              <button class="mini-ctrl" id="pdfNextPageBtn" title="Next PDF page">▶</button>
+              <button class="mini-ctrl" id="pdfZoomOutBtn" title="Zoom out">−</button>
+              <button class="mini-ctrl" id="pdfZoomFitBtn" title="Fit to pane width">Fit</button>
+              <button class="mini-ctrl" id="pdfZoomInBtn" title="Zoom in">+</button>
               <button class="mini-ctrl" id="pdfClearFindBtn" title="Clear highlight">Clear</button>
               <button class="mini-ctrl" id="openZoteroReaderBtn" title="Open in Zotero Native PDF Reader Tab">Zotero Reader ↗</button>
             </div>
@@ -520,7 +562,7 @@
           <div id="pdfLoadingBanner" class="pdf-loading-banner">
             <span class="spinner dark"></span> Loading original PDF from Zotero…
           </div>
-          <iframe id="pdfFrame" class="pdf-frame" src="about:blank"></iframe>
+          <div id="pdfScrollArea" class="pdf-scroll-area"></div>
         </div>
         <div class="pane pane-left-excerpt" id="leftPane" style="display:none;"></div>
       </section>
@@ -573,12 +615,13 @@
           </div>
         </div>
         <div class="form-field">
-          <label for="cfgProvider">API Protocol</label>
-          <select class="form-select" id="cfgProvider">
-            <option value="openai-compatible">OpenAI-Compatible (/v1/chat/completions)</option>
-            <option value="gemini">Google Gemini REST API</option>
-            <option value="anthropic">Anthropic Messages API</option>
-          </select>
+          <label>API Protocol</label>
+          <div class="preset-row" id="providerProtocolRow">
+            <button type="button" class="mini-ctrl active" data-proto="openai-compatible">OpenAI-Compatible (/v1/chat/completions)</button>
+            <button type="button" class="mini-ctrl" data-proto="gemini">Google Gemini REST</button>
+            <button type="button" class="mini-ctrl" data-proto="anthropic">Anthropic Claude</button>
+          </div>
+          <input type="hidden" id="cfgProvider" value="openai-compatible" />
         </div>
         <div class="form-field">
           <label for="cfgBaseUrl">Base URL</label>
@@ -658,11 +701,15 @@
       apiSummary: null,
       activePassage: 0,
       activeQuestionId: null,
-      leftMode: "pdf", // "pdf" (original PDF directly!) | "excerpt" (curated text fallback)
+      leftMode: "pdf",
       pdfLoaded: false,
       pdfLoading: false,
-      pdfWin: null,
-      pdfApp: null,
+      pdfjs: null,
+      pdfDoc: null,
+      pdfScale: 1.0,
+      pdfScaleMode: "fit", // "fit" | "manual"
+      pdfRenderedPages: new Set(),
+      pdfObserver: null,
       lastFindQuery: "",
       lastPdfPage: 1,
       filterMode: "all",
@@ -808,62 +855,38 @@
     async function initEmbeddedPdf(initialPage = 1) {
       if (STATE.pdfLoaded || STATE.pdfLoading || !STATE.bundle?.hasPdf) return;
       STATE.pdfLoading = true;
-      const frame = document.getElementById("pdfFrame");
       const banner = document.getElementById("pdfLoadingBanner");
+      const scrollArea = document.getElementById("pdfScrollArea");
       if (banner) {
         banner.style.display = "flex";
         banner.innerHTML = `<span class="spinner dark"></span> Loading original PDF from Zotero…`;
       }
 
       try {
-        const bytes = await getHost().getPdfBytes(ITEM_ID);
-        await new Promise((resolve) => {
-          let settled = false;
-          const timer = setTimeout(() => { if (!settled) { settled = true; resolve(); } }, 8000);
-          const onReady = () => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            document.removeEventListener("webviewerloaded", onReady);
-            frame.removeEventListener("load", onReady);
-            resolve();
-          };
-          document.addEventListener("webviewerloaded", onReady);
-          frame.addEventListener("load", onReady);
-          frame.src = "resource://zotero/reader/pdf/web/viewer.html?file=";
+        const pdfjs = await import("resource://zotero/reader/pdf/build/pdf.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc = "resource://zotero/reader/pdf/build/pdf.worker.mjs";
+        STATE.pdfjs = pdfjs;
+
+        const rawBytes = await getHost().getPdfBytes(ITEM_ID);
+        // Copy cleanly into a local Uint8Array inside this exact chrome realm (zero cross-compartment Xray issues!)
+        const localBytes = new Uint8Array(rawBytes.length);
+        localBytes.set(rawBytes);
+
+        const loadingTask = pdfjs.getDocument({
+          data: localBytes,
+          useWorkerFetch: false,
+          isEvalSupported: false,
+          cMapPacked: true
         });
-
-        const pdfWin = frame.contentWindow?.wrappedJSObject || frame.contentWindow;
-        let app = null;
-        for (let i = 0; i < 60; i++) {
-          app = pdfWin?.PDFViewerApplication;
-          if (app && app.initializedPromise) break;
-          await new Promise((r) => setTimeout(r, 80));
-        }
-        if (!app) throw new Error("Built-in PDF.js viewer did not initialize.");
-        await app.initializedPromise;
-
-        const u8 = new pdfWin.Uint8Array(bytes.length);
-        u8.set(bytes);
-        const openOpts = (typeof Components !== "undefined" && Components.utils?.cloneInto)
-          ? Components.utils.cloneInto({ data: u8 }, pdfWin)
-          : { data: u8 };
-        await app.open(openOpts);
-
-        await new Promise((resolve) => {
-          if (app.pagesCount > 0) return resolve();
-          try { app.eventBus.on("pagesinit", () => resolve(), { once: true }); } catch { /* ignore */ }
-          setTimeout(resolve, 1600);
-        });
-
-        STATE.pdfWin = pdfWin;
-        STATE.pdfApp = app;
+        const pdfDoc = await loadingTask.promise;
+        STATE.pdfDoc = pdfDoc;
         STATE.pdfLoaded = true;
-        if (banner) banner.style.display = "none";
+        document.getElementById("pdfTotalPagesSpan").textContent = `/ ${pdfDoc.numPages}`;
 
-        try { app.pdfViewer.currentScaleValue = "page-width"; } catch { /* ignore */ }
+        await buildPdfPageShells();
+        if (banner) banner.style.display = "none";
         if (initialPage && initialPage >= 1) {
-          goToEmbeddedPdfPage(initialPage);
+          await goToEmbeddedPdfPage(initialPage);
         }
       } catch (err) {
         if (banner) {
@@ -874,69 +897,188 @@
       }
     }
 
-    function cleanAnchorForPdfFind(quote) {
-      if (!quote) return "";
-      // Take the longest continuous segment without ellipses so PDF.js matches reliably
-      const segs = String(quote).split(/\.{3,}|…|\[\.{3,}\]/).map((s) => s.trim()).filter(Boolean);
-      const best = segs.sort((a, b) => b.length - a.length)[0] || String(quote);
-      const words = best
-        .replace(/^["'“”‘’]+|["'“”‘’.,;:!?]+$/g, "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .split(" ");
-      return words.slice(0, 7).join(" ");
+    async function computePdfScale() {
+      const scrollArea = document.getElementById("pdfScrollArea");
+      const firstPage = await STATE.pdfDoc.getPage(1);
+      const baseVp = firstPage.getViewport({ scale: 1.0 });
+      if (STATE.pdfScaleMode === "fit") {
+        const availW = Math.max(320, (scrollArea?.clientWidth || 600) - 34);
+        STATE.pdfScale = Math.max(0.65, Math.min(2.2, availW / baseVp.width));
+      }
+      return { baseW: baseVp.width, baseH: baseVp.height };
     }
 
-    function dispatchPdfFind(type, query, findPrevious = false) {
-      if (!STATE.pdfLoaded || !STATE.pdfApp || !STATE.pdfWin) return;
+    async function buildPdfPageShells() {
+      const scrollArea = document.getElementById("pdfScrollArea");
+      if (!scrollArea || !STATE.pdfDoc) return;
+      if (STATE.pdfObserver) STATE.pdfObserver.disconnect();
+      STATE.pdfRenderedPages.clear();
+      scrollArea.innerHTML = "";
+
+      const { baseW, baseH } = await computePdfScale();
+      const estW = Math.round(baseW * STATE.pdfScale);
+      const estH = Math.round(baseH * STATE.pdfScale);
+
+      for (let pg = 1; pg <= STATE.pdfDoc.numPages; pg++) {
+        const shell = document.createElement("div");
+        shell.className = "pdf-page-shell";
+        shell.id = `pdf-page-${pg}`;
+        shell.dataset.pageNum = String(pg);
+        shell.style.width = `${estW}px`;
+        shell.style.height = `${estH}px`;
+        shell.innerHTML = `<span class="pdf-page-label">p. ${pg}</span><canvas class="pdf-page-canvas"></canvas><div class="pdf-text-layer"></div>`;
+        scrollArea.appendChild(shell);
+      }
+
+      STATE.pdfObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const pg = parseInt(entry.target.dataset.pageNum, 10);
+            renderPdfPage(pg);
+            if (entry.intersectionRatio > 0.35) {
+              STATE.lastPdfPage = pg;
+              const inp = document.getElementById("pdfPageInput");
+              if (inp && document.activeElement !== inp) inp.value = String(pg);
+            }
+          }
+        });
+      }, { root: scrollArea, rootMargin: "450px 0px", threshold: [0.01, 0.4] });
+
+      scrollArea.querySelectorAll(".pdf-page-shell").forEach((s) => STATE.pdfObserver.observe(s));
+    }
+
+    async function renderPdfPage(pageNum) {
+      if (!STATE.pdfDoc || !STATE.pdfjs) return;
+      if (STATE.pdfRenderedPages.has(pageNum)) return;
+      STATE.pdfRenderedPages.add(pageNum);
+
+      const shell = document.getElementById(`pdf-page-${pageNum}`);
+      if (!shell) return;
+
       try {
-        const payload = {
-          type,
-          query: query || "",
-          caseSensitive: false,
-          entireWord: false,
-          highlightAll: Boolean(query),
-          findPrevious: Boolean(findPrevious),
-          matchDiacritics: false
-        };
-        const cloned = (typeof Components !== "undefined" && Components.utils?.cloneInto)
-          ? Components.utils.cloneInto(payload, STATE.pdfWin)
-          : payload;
-        STATE.pdfApp.eventBus.dispatch("find", cloned);
-      } catch (e) {
-        console.warn("PDF find dispatch failed:", e);
+        const page = await STATE.pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: STATE.pdfScale });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        shell.style.width = `${Math.round(viewport.width)}px`;
+        shell.style.height = `${Math.round(viewport.height)}px`;
+
+        const canvas = shell.querySelector("canvas");
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.round(viewport.width)}px`;
+        canvas.style.height = `${Math.round(viewport.height)}px`;
+
+        const ctx = canvas.getContext("2d");
+        const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
+        await page.render({ canvasContext: ctx, viewport, transform }).promise;
+
+        // Render selectable text layer for copy & evidence highlighting
+        const textLayerDiv = shell.querySelector(".pdf-text-layer");
+        textLayerDiv.innerHTML = "";
+        textLayerDiv.style.setProperty("--scale-factor", String(STATE.pdfScale));
+        const textContent = await page.getTextContent();
+        if (STATE.pdfjs.TextLayer) {
+          const tl = new STATE.pdfjs.TextLayer({
+            textContentSource: textContent,
+            container: textLayerDiv,
+            viewport
+          });
+          await tl.render();
+        }
+      } catch (err) {
+        console.warn(`PDF page ${pageNum} render warning:`, err);
       }
     }
 
-    function goToEmbeddedPdfPage(pageNum) {
+    function clearPdfHighlights() {
+      document.querySelectorAll("#pdfScrollArea .pdf-ev-hl").forEach((el) => el.classList.remove("pdf-ev-hl"));
+    }
+
+    function highlightPhraseOnPage(pageNum, anchorQuote) {
+      clearPdfHighlights();
+      if (!anchorQuote) return false;
+      const shell = document.getElementById(`pdf-page-${pageNum}`);
+      if (!shell) return false;
+      const spans = [...shell.querySelectorAll(".pdf-text-layer span")];
+      if (!spans.length) return false;
+
+      const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const segs = String(anchorQuote).split(/\.{3,}|…/).map((s) => norm(s)).filter((s) => s.length >= 6);
+      const targetWords = (segs.sort((a, b) => b.length - a.length)[0] || norm(anchorQuote)).split(" ").filter((w) => w.length >= 3);
+      if (!targetWords.length) return false;
+
+      // Build concatenated normalized text with span-index mapping
+      const wordEntries = [];
+      spans.forEach((sp, idx) => {
+        const ws = norm(sp.textContent).split(" ").filter(Boolean);
+        ws.forEach((w) => wordEntries.push({ w, idx }));
+      });
+
+      // Find best sliding window matching the highest fraction of targetWords
+      const winSize = Math.min(Math.max(targetWords.length + 3, 6), 14);
+      const targetSet = new Set(targetWords.slice(0, 8));
+      let bestScore = 0;
+      let bestStart = -1;
+      let bestEnd = -1;
+
+      for (let i = 0; i < wordEntries.length; i++) {
+        const end = Math.min(wordEntries.length, i + winSize);
+        let hits = 0;
+        const seen = new Set();
+        for (let j = i; j < end; j++) {
+          const w = wordEntries[j].w;
+          if (targetSet.has(w) && !seen.has(w)) { seen.add(w); hits++; }
+        }
+        if (hits > bestScore) {
+          bestScore = hits;
+          bestStart = i;
+          bestEnd = end - 1;
+        }
+      }
+
+      if (bestScore >= Math.min(2, targetSet.size) && bestStart !== -1) {
+        const matchedSpanIdxs = new Set();
+        for (let k = bestStart; k <= bestEnd; k++) {
+          if (targetSet.has(wordEntries[k].w) || (k > bestStart && k < bestEnd)) {
+            matchedSpanIdxs.add(wordEntries[k].idx);
+          }
+        }
+        let firstSpan = null;
+        matchedSpanIdxs.forEach((idx) => {
+          spans[idx].classList.add("pdf-ev-hl");
+          if (!firstSpan) firstSpan = spans[idx];
+        });
+        if (firstSpan) firstSpan.scrollIntoView({ behavior: "smooth", block: "center" });
+        return true;
+      }
+      return false;
+    }
+
+    async function goToEmbeddedPdfPage(pageNum) {
       const pg = parseInt(pageNum, 10);
       if (!pg || pg < 1) return;
-      STATE.lastPdfPage = pg;
-      if (!STATE.pdfLoaded || !STATE.pdfApp) return;
-      try {
-        const clamped = STATE.pdfApp.pagesCount ? Math.min(pg, STATE.pdfApp.pagesCount) : pg;
-        STATE.pdfApp.page = clamped;
-      } catch (e) {
-        console.warn("PDF page jump failed:", e);
+      const clamped = STATE.pdfDoc ? Math.min(pg, STATE.pdfDoc.numPages) : pg;
+      STATE.lastPdfPage = clamped;
+      const inp = document.getElementById("pdfPageInput");
+      if (inp) inp.value = String(clamped);
+      const shell = document.getElementById(`pdf-page-${clamped}`);
+      if (shell) {
+        shell.scrollIntoView({ behavior: "smooth", block: "start" });
+        await renderPdfPage(clamped);
       }
     }
 
-    function locateQuestionInPdf(q) {
+    async function locateQuestionInPdf(q) {
       const pg = parseInt(q.pdfPage, 10) || parseFirstPageNum(q.pdfLocation) || parseInt(STATE.exam.passages[STATE.activePassage]?.startPage, 10) || 1;
       const badge = document.getElementById("pdfAnchorBadge");
       const quoteEl = document.getElementById("pdfAnchorQuote");
       if (badge) badge.textContent = `${q.id} · PDF p. ${pg}`;
       if (quoteEl) quoteEl.textContent = q.anchorQuote ? `"${q.anchorQuote}" (${q.targetLabel || q.pdfLocation})` : (q.targetLabel || q.pdfLocation || "");
 
-      goToEmbeddedPdfPage(pg);
-      const query = cleanAnchorForPdfFind(q.anchorQuote || "");
-      STATE.lastFindQuery = query;
-      if (query && query.length >= 8) {
-        setTimeout(() => {
-          dispatchPdfFind("", query, false);
-          // Re-assert target page if PDF.js jumped to a duplicate occurrence elsewhere
-          setTimeout(() => goToEmbeddedPdfPage(pg), 180);
-        }, 60);
+      await goToEmbeddedPdfPage(pg);
+      if (q.anchorQuote) {
+        highlightPhraseOnPage(pg, q.anchorQuote);
       }
     }
 
@@ -1228,12 +1370,29 @@
     function renderMatchingBody(q) {
       const ansMap = STATE.session.objectiveAnswers[q.id] || {};
       const checked = Boolean(STATE.session.objectiveChecked[q.id]);
-      const poolHtml = `<div class="match-pool"><div class="match-pool-title">Feature / Mechanism Pool</div>${(q.matchingPool || []).map((p) => `<div class="match-pool-item"><strong>${esc(p.key)}.</strong> ${esc(p.text)}</div>`).join("")}</div>`;
+      const pool = q.matchingPool || [];
+      const poolHtml = `<div class="match-pool"><div class="match-pool-title">Feature / Mechanism Pool</div>${pool.map((p) => `<div class="match-pool-item"><strong>${esc(p.key)}.</strong> ${esc(p.text)}</div>`).join("")}</div>`;
       const rowsHtml = (q.matchingItems || []).map((item) => {
         const chosen = ansMap[item.id] || "";
-        const cls = "match-row" + (checked ? (chosen === item.answer ? " opt-correct" : " opt-wrong") : "");
-        const opts = ['<option value="">— Select —</option>'].concat((q.matchingPool || []).map((p) => `<option value="${esc(p.key)}" ${chosen === p.key ? "selected" : ""}>${esc(p.key)}</option>`)).join("");
-        return `<div class="${cls}"><span><strong>${esc(item.label)}</strong></span><div style="display:flex;align-items:center;gap:7px;"><select class="match-select" data-match-q="${esc(q.id)}" data-match-item="${esc(item.id)}">${opts}</select>${checked && chosen !== item.answer ? `<span style="font-size:11px;font-weight:700;color:var(--success);">Ans: ${esc(item.answer)}</span>` : ""}</div></div>`;
+        const rowCls = "match-row" + (checked ? (chosen === item.answer ? " opt-correct" : " opt-wrong") : "");
+        const pills = pool.map((p) => {
+          let pCls = "match-pill";
+          if (chosen === p.key) pCls += " selected";
+          if (checked) {
+            if (p.key === item.answer) pCls += " opt-correct";
+            else if (chosen === p.key) pCls += " opt-wrong";
+          }
+          return `<button type="button" class="${pCls}" data-match-q="${esc(q.id)}" data-match-item="${esc(item.id)}" data-match-val="${esc(p.key)}" title="${esc(p.key + '. ' + p.text)}">${esc(p.key)}</button>`;
+        }).join("");
+        return `
+          <div class="${rowCls}">
+            <span class="match-label">${esc(item.label)}</span>
+            <div class="match-pills">
+              ${pills}
+              ${checked && chosen !== item.answer ? `<span style="font-size:11px;font-weight:700;color:var(--success);margin-left:4px;">Ans: ${esc(item.answer)}</span>` : ""}
+            </div>
+          </div>
+        `;
       }).join("");
       return `${poolHtml}${rowsHtml}${renderObjectiveActionsAndFeedback(q, checked)}`;
     }
@@ -1345,10 +1504,14 @@
         STATE.session.objectiveAnswers[b.dataset.tfngQ] = b.dataset.val; STATE.activeQuestionId = b.dataset.tfngQ;
         scheduleSessionSave(); renderRightPane(); renderBottomNav();
       }));
-      rightPane.querySelectorAll("[data-match-q]").forEach((sel) => sel.addEventListener("change", () => {
-        STATE.session.objectiveAnswers[sel.dataset.matchQ] = STATE.session.objectiveAnswers[sel.dataset.matchQ] || {};
-        STATE.session.objectiveAnswers[sel.dataset.matchQ][sel.dataset.matchItem] = sel.value;
-        STATE.activeQuestionId = sel.dataset.matchQ; scheduleSessionSave(); renderBottomNav();
+      rightPane.querySelectorAll("[data-match-val]").forEach((btn) => btn.addEventListener("click", () => {
+        const qid = btn.dataset.matchQ;
+        STATE.session.objectiveAnswers[qid] = STATE.session.objectiveAnswers[qid] || {};
+        STATE.session.objectiveAnswers[qid][btn.dataset.matchItem] = btn.dataset.matchVal;
+        STATE.activeQuestionId = qid;
+        scheduleSessionSave();
+        renderRightPane();
+        renderBottomNav();
       }));
       rightPane.querySelectorAll("[data-check-obj]").forEach((b) => b.addEventListener("click", () => {
         const q = passage.questions.find((x) => x.id === b.dataset.checkObj);
@@ -1517,10 +1680,16 @@
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
+    function setProtocolValue(val) {
+      const v = val || "openai-compatible";
+      document.getElementById("cfgProvider").value = v;
+      document.querySelectorAll("[data-proto]").forEach((b) => b.classList.toggle("active", b.dataset.proto === v));
+    }
+
     function openApiSettings() {
       const cfg = getHost().getApiConfigMasked();
       STATE.apiSummary = cfg;
-      document.getElementById("cfgProvider").value = cfg.provider || "openai-compatible";
+      setProtocolValue(cfg.provider || "openai-compatible");
       document.getElementById("cfgBaseUrl").value = cfg.baseUrl || "";
       document.getElementById("cfgModel").value = cfg.model || "";
       const keyEl = document.getElementById("cfgApiKey");
@@ -1572,16 +1741,14 @@
     }));
     document.addEventListener("mousedown", (e) => { if (!e.target.closest("#hlPopover")) document.getElementById("hlPopover").style.display = "none"; });
 
-    // Splitter (resizes leftHost smoothly; pointer-events disabled on iframe while dragging!)
+    // Splitter (resizes leftHost smoothly)
     const splitter = document.getElementById("splitter");
     const leftHostEl = document.getElementById("leftHost");
-    const pdfFrameEl = document.getElementById("pdfFrame");
     let dragging = false;
     splitter.addEventListener("mousedown", () => {
       dragging = true;
       splitter.classList.add("dragging");
       document.body.style.userSelect = "none";
-      if (pdfFrameEl) pdfFrameEl.style.pointerEvents = "none";
     });
     window.addEventListener("mousemove", (e) => {
       if (dragging) leftHostEl.style.width = `${Math.max(28, Math.min(72, (e.clientX / window.innerWidth) * 100))}%`;
@@ -1591,11 +1758,14 @@
         dragging = false;
         splitter.classList.remove("dragging");
         document.body.style.userSelect = "";
-        if (pdfFrameEl) pdfFrameEl.style.pointerEvents = "";
+        if (STATE.pdfLoaded && STATE.pdfScaleMode === "fit") {
+          const curPg = STATE.lastPdfPage || 1;
+          buildPdfPageShells().then(() => goToEmbeddedPdfPage(curPg));
+        }
       }
     });
 
-    // Left mode toggle & PDF anchor controls
+    // Left mode toggle & PDF controls
     document.getElementById("modePdfBtn").addEventListener("click", () => {
       if (!STATE.bundle?.hasPdf) return;
       STATE.leftMode = "pdf";
@@ -1613,19 +1783,39 @@
       renderLeftPane();
       renderRightPane();
     });
-    document.getElementById("pdfFindPrevBtn").addEventListener("click", () => {
-      if (STATE.lastFindQuery) dispatchPdfFind("again", STATE.lastFindQuery, true);
+    document.getElementById("pdfPrevPageBtn").addEventListener("click", () => goToEmbeddedPdfPage((STATE.lastPdfPage || 1) - 1));
+    document.getElementById("pdfNextPageBtn").addEventListener("click", () => goToEmbeddedPdfPage((STATE.lastPdfPage || 1) + 1));
+    document.getElementById("pdfPageInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { goToEmbeddedPdfPage(parseInt(e.currentTarget.value, 10) || 1); e.currentTarget.blur(); }
     });
-    document.getElementById("pdfFindNextBtn").addEventListener("click", () => {
-      if (STATE.lastFindQuery) dispatchPdfFind("again", STATE.lastFindQuery, false);
+    document.getElementById("pdfZoomOutBtn").addEventListener("click", async () => {
+      if (!STATE.pdfLoaded) return;
+      STATE.pdfScaleMode = "manual";
+      STATE.pdfScale = Math.max(0.6, +(STATE.pdfScale - 0.15).toFixed(2));
+      const pg = STATE.lastPdfPage || 1;
+      await buildPdfPageShells();
+      goToEmbeddedPdfPage(pg);
     });
-    document.getElementById("pdfClearFindBtn").addEventListener("click", () => {
-      STATE.lastFindQuery = "";
-      dispatchPdfFind("", "", false);
+    document.getElementById("pdfZoomInBtn").addEventListener("click", async () => {
+      if (!STATE.pdfLoaded) return;
+      STATE.pdfScaleMode = "manual";
+      STATE.pdfScale = Math.min(2.5, +(STATE.pdfScale + 0.15).toFixed(2));
+      const pg = STATE.lastPdfPage || 1;
+      await buildPdfPageShells();
+      goToEmbeddedPdfPage(pg);
     });
+    document.getElementById("pdfZoomFitBtn").addEventListener("click", async () => {
+      if (!STATE.pdfLoaded) return;
+      STATE.pdfScaleMode = "fit";
+      const pg = STATE.lastPdfPage || 1;
+      await buildPdfPageShells();
+      goToEmbeddedPdfPage(pg);
+    });
+    document.getElementById("pdfClearFindBtn").addEventListener("click", clearPdfHighlights);
     document.getElementById("openZoteroReaderBtn").addEventListener("click", () => {
       getHost().jumpToPdfPage(ITEM_ID, STATE.lastPdfPage || 1).catch((e) => showToast(e.message, "err"));
     });
+    document.querySelectorAll("[data-proto]").forEach((b) => b.addEventListener("click", () => setProtocolValue(b.dataset.proto)));
 
     // Bind static buttons
     document.getElementById("toggleAnchors").addEventListener("change", (e) => document.body.classList.toggle("hide-anchors", !e.target.checked));
@@ -1660,7 +1850,7 @@
 
     document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
       const p = PRESETS[b.dataset.preset];
-      document.getElementById("cfgProvider").value = p.provider;
+      setProtocolValue(p.provider);
       document.getElementById("cfgBaseUrl").value = p.baseUrl;
       document.getElementById("cfgModel").value = p.model;
     }));

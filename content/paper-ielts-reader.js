@@ -12,7 +12,7 @@
 
 Zotero.PaperIELTSReader = {
   id: "paper-ielts-reader@fsi17.github.io",
-  version: "1.1.1",
+  version: "1.1.2",
   rootURI: null,
   prefPaneID: null,
   paneID: null,
